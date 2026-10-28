@@ -22,6 +22,8 @@ import type {
   DeleteRowResult,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   RetailDemand,
   RetailDemandList,
   RetailDemandPosition,
@@ -44,6 +46,10 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     RetailDemandFromJSON,
     RetailDemandToJSON,
     RetailDemandListFromJSON,
@@ -57,6 +63,22 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddRetailDemandFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddRetailDemandFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddRetailDemandFileContentTypeEnum;
+}
+
+export interface AddRetailDemandFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddRetailDemandFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddRetailDemandFilesContentTypeEnum;
+}
 
 export interface CreateRetailDemandRequest {
     retailDemand: Omit<RetailDemand, 'id'|'accountId'|'created'|'deleted'|'updated'|'printed'|'published'|'vatSum'|'sum'|'payedSum'|'cheque'>;
@@ -127,6 +149,13 @@ export interface DeleteRetailDemandBatchRequest {
     contentType?: DeleteRetailDemandBatchContentTypeEnum;
 }
 
+export interface DeleteRetailDemandFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteRetailDemandFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteRetailDemandMetadataAttributeByIdRequest {
     id: string;
     accept?: DeleteRetailDemandMetadataAttributeByIdAcceptEnum;
@@ -163,6 +192,14 @@ export interface GetRetailDemandByIdRequest {
     expand?: string;
     fields?: GetRetailDemandByIdFieldsEnum;
     accept?: GetRetailDemandByIdAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetRetailDemandFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetRetailDemandFilesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -279,6 +316,150 @@ export interface UpdateRetailDemandPositionRequest {
  * 
  */
 export class RetailDemandsApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Розничной продаже. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Розничной продаже
+     */
+    async addRetailDemandFileRaw(requestParameters: AddRetailDemandFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addRetailDemandFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addRetailDemandFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/retaildemand/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Розничной продаже. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Розничной продаже
+     */
+    async addRetailDemandFile(requestParameters: AddRetailDemandFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addRetailDemandFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Розничной продаже. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Розничной продаже
+     */
+    async addRetailDemandFilesRaw(requestParameters: AddRetailDemandFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addRetailDemandFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addRetailDemandFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/retaildemand/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Розничной продаже. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Розничной продаже
+     */
+    async addRetailDemandFiles(requestParameters: AddRetailDemandFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addRetailDemandFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать Розничную продажу
@@ -868,6 +1049,71 @@ export class RetailDemandsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Розничной продажи.
+     * Удалить файл Розничной продажи
+     */
+    async deleteRetailDemandFileRaw(requestParameters: DeleteRetailDemandFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteRetailDemandFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteRetailDemandFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/retaildemand/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Розничной продажи.
+     * Удалить файл Розничной продажи
+     */
+    async deleteRetailDemandFile(requestParameters: DeleteRetailDemandFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteRetailDemandFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле Розничной продажи
      */
     async deleteRetailDemandMetadataAttributeByIdRaw(requestParameters: DeleteRetailDemandMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1187,6 +1433,72 @@ export class RetailDemandsApi extends runtime.BaseAPI {
      */
     async getRetailDemandById(requestParameters: GetRetailDemandByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RetailDemand> {
         const response = await this.getRetailDemandByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Розничной продажи.
+     * Получить файлы Розничной продажи
+     */
+    async getRetailDemandFilesRaw(requestParameters: GetRetailDemandFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getRetailDemandFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/retaildemand/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Розничной продажи.
+     * Получить файлы Розничной продажи
+     */
+    async getRetailDemandFiles(requestParameters: GetRetailDemandFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getRetailDemandFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -2070,6 +2382,36 @@ export class RetailDemandsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddRetailDemandFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddRetailDemandFileAcceptEnum = typeof AddRetailDemandFileAcceptEnum[keyof typeof AddRetailDemandFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddRetailDemandFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddRetailDemandFileContentTypeEnum = typeof AddRetailDemandFileContentTypeEnum[keyof typeof AddRetailDemandFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddRetailDemandFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddRetailDemandFilesAcceptEnum = typeof AddRetailDemandFilesAcceptEnum[keyof typeof AddRetailDemandFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddRetailDemandFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddRetailDemandFilesContentTypeEnum = typeof AddRetailDemandFilesContentTypeEnum[keyof typeof AddRetailDemandFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateRetailDemandAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2205,6 +2547,14 @@ export type DeleteRetailDemandBatchContentTypeEnum = typeof DeleteRetailDemandBa
 /**
  * @export
  */
+export const DeleteRetailDemandFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteRetailDemandFileAcceptEnum = typeof DeleteRetailDemandFileAcceptEnum[keyof typeof DeleteRetailDemandFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteRetailDemandMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2280,6 +2630,14 @@ export const GetRetailDemandByIdAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetRetailDemandByIdAcceptEnum = typeof GetRetailDemandByIdAcceptEnum[keyof typeof GetRetailDemandByIdAcceptEnum];
+/**
+ * @export
+ */
+export const GetRetailDemandFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetRetailDemandFilesAcceptEnum = typeof GetRetailDemandFilesAcceptEnum[keyof typeof GetRetailDemandFilesAcceptEnum];
 /**
  * @export
  */

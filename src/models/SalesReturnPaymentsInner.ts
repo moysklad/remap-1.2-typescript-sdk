@@ -219,6 +219,12 @@ export interface SalesReturnPaymentsInner {
      */
     moment?: string;
     /**
+     * Дата начисления
+     * @type {string}
+     * @memberof SalesReturnPaymentsInner
+     */
+    accrualDate?: string;
+    /**
      * Владелец (Сотрудник)
      * @type {Employee}
      * @memberof SalesReturnPaymentsInner
@@ -395,6 +401,7 @@ export function SalesReturnPaymentsInnerFromJSONTyped(json: any, ignoreDiscrimin
         'deleted': json['deleted'] == null ? undefined : json['deleted'],
         'updated': json['updated'] == null ? undefined : json['updated'],
         'moment': json['moment'] == null ? undefined : json['moment'],
+        'accrualDate': json['accrualDate'] == null ? undefined : json['accrualDate'],
         'owner': json['owner'] == null ? undefined : EmployeeFromJSON(json['owner']),
         'group': json['group'] == null ? undefined : GroupFromJSON(json['group']),
         'applicable': json['applicable'] == null ? undefined : json['applicable'],
@@ -438,6 +445,7 @@ export function SalesReturnPaymentsInnerToJSONTyped(value?: Omit<SalesReturnPaym
         'syncId': value['syncId'],
         'description': value['description'],
         'moment': value['moment'],
+        'accrualDate': value['accrualDate'],
         'owner': EmployeeToJSON(value['owner']),
         'group': GroupToJSON(value['group']),
         'applicable': value['applicable'],

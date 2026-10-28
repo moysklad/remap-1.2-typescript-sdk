@@ -22,7 +22,7 @@ import type {
   DocumentMetadata,
   Errors,
   FileUpload,
-  GetProductFiles200Response,
+  GetTaskFiles200Response,
   RetailDrawerCashIn,
   RetailDrawerCashInList,
   State,
@@ -43,8 +43,8 @@ import {
     ErrorsToJSON,
     FileUploadFromJSON,
     FileUploadToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     RetailDrawerCashInFromJSON,
     RetailDrawerCashInToJSON,
     RetailDrawerCashInListFromJSON,
@@ -54,6 +54,14 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddRetailDrawerCashInFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddRetailDrawerCashInFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddRetailDrawerCashInFileContentTypeEnum;
+}
 
 export interface AddRetailDrawerCashInFilesRequest {
     id: string;
@@ -225,6 +233,78 @@ export interface UpdateRetailDrawerCashInMetadataStateByIdRequest {
 export class RetailDrawerCashInsApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Внесению денег. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к внесению денег
+     */
+    async addRetailDrawerCashInFileRaw(requestParameters: AddRetailDrawerCashInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addRetailDrawerCashInFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addRetailDrawerCashInFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/retaildrawercashin/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Внесению денег. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к внесению денег
+     */
+    async addRetailDrawerCashInFile(requestParameters: AddRetailDrawerCashInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addRetailDrawerCashInFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Внесению денег. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к внесению денег
      */
@@ -273,7 +353,7 @@ export class RetailDrawerCashInsApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/retaildrawercashin/{id}/files`;
+        let urlPath = `/entity/retaildrawercashin/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -970,7 +1050,7 @@ export class RetailDrawerCashInsApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данного Внесения денег.
      * Получить файлы внесения денег
      */
-    async getRetailDrawerCashInFilesRaw(requestParameters: GetRetailDrawerCashInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getRetailDrawerCashInFilesRaw(requestParameters: GetRetailDrawerCashInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1020,14 +1100,14 @@ export class RetailDrawerCashInsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данного Внесения денег.
      * Получить файлы внесения денег
      */
-    async getRetailDrawerCashInFiles(requestParameters: GetRetailDrawerCashInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getRetailDrawerCashInFiles(requestParameters: GetRetailDrawerCashInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getRetailDrawerCashInFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -1642,6 +1722,21 @@ export class RetailDrawerCashInsApi extends runtime.BaseAPI {
 
 }
 
+/**
+ * @export
+ */
+export const AddRetailDrawerCashInFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddRetailDrawerCashInFileAcceptEnum = typeof AddRetailDrawerCashInFileAcceptEnum[keyof typeof AddRetailDrawerCashInFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddRetailDrawerCashInFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddRetailDrawerCashInFileContentTypeEnum = typeof AddRetailDrawerCashInFileContentTypeEnum[keyof typeof AddRetailDrawerCashInFileContentTypeEnum];
 /**
  * @export
  */

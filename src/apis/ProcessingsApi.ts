@@ -22,7 +22,7 @@ import type {
   DocumentMetadata,
   Errors,
   FileUpload,
-  GetProductFiles200Response,
+  GetTaskFiles200Response,
   Processing,
   ProcessingList,
   ProcessingMaterial,
@@ -47,8 +47,8 @@ import {
     ErrorsToJSON,
     FileUploadFromJSON,
     FileUploadToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     ProcessingFromJSON,
     ProcessingToJSON,
     ProcessingListFromJSON,
@@ -66,6 +66,14 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddProcessingFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddProcessingFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddProcessingFileContentTypeEnum;
+}
 
 export interface AddProcessingFilesRequest {
     id: string;
@@ -100,6 +108,15 @@ export interface CreateProcessingMaterialsRequest {
     contentType?: CreateProcessingMaterialsContentTypeEnum;
 }
 
+export interface CreateProcessingMaterialsBatchRequest {
+    id: string;
+    processingMaterial: Array<ProcessingMaterial>;
+    expand?: string;
+    accept?: CreateProcessingMaterialsBatchAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateProcessingMaterialsBatchContentTypeEnum;
+}
+
 export interface CreateProcessingMetadataAttributeRequest {
     attributeMetaInfo: AttributeMetaInfo;
     accept?: CreateProcessingMetadataAttributeAcceptEnum;
@@ -128,6 +145,15 @@ export interface CreateProcessingProductsRequest {
     accept?: CreateProcessingProductsAcceptEnum;
     acceptEncoding?: string;
     contentType?: CreateProcessingProductsContentTypeEnum;
+}
+
+export interface CreateProcessingProductsBatchRequest {
+    id: string;
+    processingProduct: Array<ProcessingProduct>;
+    expand?: string;
+    accept?: CreateProcessingProductsBatchAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateProcessingProductsBatchContentTypeEnum;
 }
 
 export interface DeleteProcessingRequest {
@@ -345,6 +371,78 @@ export interface UpdateProcessingProductRequest {
 export class ProcessingsApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Техоперации. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к техоперации
+     */
+    async addProcessingFileRaw(requestParameters: AddProcessingFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addProcessingFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addProcessingFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/processing/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Техоперации. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к техоперации
+     */
+    async addProcessingFile(requestParameters: AddProcessingFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addProcessingFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Техоперации. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к техоперации
      */
@@ -393,7 +491,7 @@ export class ProcessingsApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/processing/{id}/files`;
+        let urlPath = `/entity/processing/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -551,7 +649,7 @@ export class ProcessingsApi extends runtime.BaseAPI {
     /**
      * Создать материалы Processing
      */
-    async createProcessingMaterialsRaw(requestParameters: CreateProcessingMaterialsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProcessingMaterial>> {
+    async createProcessingMaterialsRaw(requestParameters: CreateProcessingMaterialsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ProcessingMaterial>>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -611,14 +709,90 @@ export class ProcessingsApi extends runtime.BaseAPI {
             body: ProcessingMaterialToJSON(requestParameters['processingMaterial']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => ProcessingMaterialFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ProcessingMaterialFromJSON));
     }
 
     /**
      * Создать материалы Processing
      */
-    async createProcessingMaterials(requestParameters: CreateProcessingMaterialsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProcessingMaterial> {
+    async createProcessingMaterials(requestParameters: CreateProcessingMaterialsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ProcessingMaterial>> {
         const response = await this.createProcessingMaterialsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * В теле запроса передается массив материалов. Для создания требуются assortment и quantity, для обновления — метаданные (meta).
+     * Массовое создание и обновление материалов техоперации
+     */
+    async createProcessingMaterialsBatchRaw(requestParameters: CreateProcessingMaterialsBatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BatchResponseEntity>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createProcessingMaterialsBatch().'
+            );
+        }
+
+        if (requestParameters['processingMaterial'] == null) {
+            throw new runtime.RequiredError(
+                'processingMaterial',
+                'Required parameter "processingMaterial" was null or undefined when calling createProcessingMaterialsBatch().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['expand'] != null) {
+            queryParameters['expand'] = requestParameters['expand'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/processing/{id}/materials/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['processingMaterial']!.map(ProcessingMaterialToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
+    }
+
+    /**
+     * В теле запроса передается массив материалов. Для создания требуются assortment и quantity, для обновления — метаданные (meta).
+     * Массовое создание и обновление материалов техоперации
+     */
+    async createProcessingMaterialsBatch(requestParameters: CreateProcessingMaterialsBatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BatchResponseEntity>> {
+        const response = await this.createProcessingMaterialsBatchRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -811,7 +985,7 @@ export class ProcessingsApi extends runtime.BaseAPI {
     /**
      * Создать продукты Processing
      */
-    async createProcessingProductsRaw(requestParameters: CreateProcessingProductsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProcessingProduct>> {
+    async createProcessingProductsRaw(requestParameters: CreateProcessingProductsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ProcessingProduct>>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -871,14 +1045,90 @@ export class ProcessingsApi extends runtime.BaseAPI {
             body: ProcessingProductToJSON(requestParameters['processingProduct']),
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => ProcessingProductFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ProcessingProductFromJSON));
     }
 
     /**
      * Создать продукты Processing
      */
-    async createProcessingProducts(requestParameters: CreateProcessingProductsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProcessingProduct> {
+    async createProcessingProducts(requestParameters: CreateProcessingProductsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ProcessingProduct>> {
         const response = await this.createProcessingProductsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * В теле запроса передается массив продуктов. Для создания требуются assortment и quantity, для обновления — метаданные (meta).
+     * Массовое создание и обновление продуктов техоперации
+     */
+    async createProcessingProductsBatchRaw(requestParameters: CreateProcessingProductsBatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BatchResponseEntity>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createProcessingProductsBatch().'
+            );
+        }
+
+        if (requestParameters['processingProduct'] == null) {
+            throw new runtime.RequiredError(
+                'processingProduct',
+                'Required parameter "processingProduct" was null or undefined when calling createProcessingProductsBatch().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['expand'] != null) {
+            queryParameters['expand'] = requestParameters['expand'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/processing/{id}/products/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['processingProduct']!.map(ProcessingProductToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
+    }
+
+    /**
+     * В теле запроса передается массив продуктов. Для создания требуются assortment и quantity, для обновления — метаданные (meta).
+     * Массовое создание и обновление продуктов техоперации
+     */
+    async createProcessingProductsBatch(requestParameters: CreateProcessingProductsBatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BatchResponseEntity>> {
+        const response = await this.createProcessingProductsBatchRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1574,7 +1824,7 @@ export class ProcessingsApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данной Техоперации.
      * Получить файлы техоперации
      */
-    async getProcessingFilesRaw(requestParameters: GetProcessingFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getProcessingFilesRaw(requestParameters: GetProcessingFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1624,14 +1874,14 @@ export class ProcessingsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данной Техоперации.
      * Получить файлы техоперации
      */
-    async getProcessingFiles(requestParameters: GetProcessingFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getProcessingFiles(requestParameters: GetProcessingFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getProcessingFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2681,6 +2931,21 @@ export class ProcessingsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddProcessingFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddProcessingFileAcceptEnum = typeof AddProcessingFileAcceptEnum[keyof typeof AddProcessingFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddProcessingFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddProcessingFileContentTypeEnum = typeof AddProcessingFileContentTypeEnum[keyof typeof AddProcessingFileContentTypeEnum];
+/**
+ * @export
+ */
 export const AddProcessingFilesAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2741,6 +3006,21 @@ export type CreateProcessingMaterialsContentTypeEnum = typeof CreateProcessingMa
 /**
  * @export
  */
+export const CreateProcessingMaterialsBatchAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateProcessingMaterialsBatchAcceptEnum = typeof CreateProcessingMaterialsBatchAcceptEnum[keyof typeof CreateProcessingMaterialsBatchAcceptEnum];
+/**
+ * @export
+ */
+export const CreateProcessingMaterialsBatchContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateProcessingMaterialsBatchContentTypeEnum = typeof CreateProcessingMaterialsBatchContentTypeEnum[keyof typeof CreateProcessingMaterialsBatchContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateProcessingMetadataAttributeAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2798,6 +3078,21 @@ export const CreateProcessingProductsContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type CreateProcessingProductsContentTypeEnum = typeof CreateProcessingProductsContentTypeEnum[keyof typeof CreateProcessingProductsContentTypeEnum];
+/**
+ * @export
+ */
+export const CreateProcessingProductsBatchAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateProcessingProductsBatchAcceptEnum = typeof CreateProcessingProductsBatchAcceptEnum[keyof typeof CreateProcessingProductsBatchAcceptEnum];
+/**
+ * @export
+ */
+export const CreateProcessingProductsBatchContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateProcessingProductsBatchContentTypeEnum = typeof CreateProcessingProductsBatchContentTypeEnum[keyof typeof CreateProcessingProductsBatchContentTypeEnum];
 /**
  * @export
  */

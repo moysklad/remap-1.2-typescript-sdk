@@ -22,6 +22,8 @@ import type {
   DeleteRowResult,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   SalesReturn,
   SalesReturnList,
   SalesReturnPosition,
@@ -43,6 +45,10 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     SalesReturnFromJSON,
     SalesReturnToJSON,
     SalesReturnListFromJSON,
@@ -54,6 +60,22 @@ import {
     StateFromJSON,
     StateToJSON,
 } from '../models/index.js';
+
+export interface AddSalesReturnFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddSalesReturnFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddSalesReturnFileContentTypeEnum;
+}
+
+export interface AddSalesReturnFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddSalesReturnFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddSalesReturnFilesContentTypeEnum;
+}
 
 export interface CreateSalesReturnRequest {
     salesReturn: Omit<SalesReturn, 'id'|'accountId'|'created'|'deleted'|'updated'|'printed'|'published'|'sum'>;
@@ -110,6 +132,13 @@ export interface DeleteSalesReturnBatchRequest {
     contentType?: DeleteSalesReturnBatchContentTypeEnum;
 }
 
+export interface DeleteSalesReturnFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteSalesReturnFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteSalesReturnMetadataAttributeByIdRequest {
     id: string;
     accept?: DeleteSalesReturnMetadataAttributeByIdAcceptEnum;
@@ -146,6 +175,14 @@ export interface GetSalesReturnByIdRequest {
     expand?: string;
     fields?: GetSalesReturnByIdFieldsEnum;
     accept?: GetSalesReturnByIdAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetSalesReturnFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetSalesReturnFilesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -262,6 +299,150 @@ export interface UpdateSalesReturnPositionRequest {
  * 
  */
 export class SalesReturnsApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Возврату покупателя. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Возврату покупателя
+     */
+    async addSalesReturnFileRaw(requestParameters: AddSalesReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addSalesReturnFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addSalesReturnFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/salesreturn/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Возврату покупателя. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Возврату покупателя
+     */
+    async addSalesReturnFile(requestParameters: AddSalesReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addSalesReturnFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Возврату покупателя. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Возврату покупателя
+     */
+    async addSalesReturnFilesRaw(requestParameters: AddSalesReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addSalesReturnFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addSalesReturnFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/salesreturn/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Возврату покупателя. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Возврату покупателя
+     */
+    async addSalesReturnFiles(requestParameters: AddSalesReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addSalesReturnFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать Возврат покупателя
@@ -727,6 +908,71 @@ export class SalesReturnsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Возврата покупателя.
+     * Удалить файл Возврата покупателя
+     */
+    async deleteSalesReturnFileRaw(requestParameters: DeleteSalesReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteSalesReturnFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteSalesReturnFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/salesreturn/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Возврата покупателя.
+     * Удалить файл Возврата покупателя
+     */
+    async deleteSalesReturnFile(requestParameters: DeleteSalesReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteSalesReturnFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле Возврата покупателя
      */
     async deleteSalesReturnMetadataAttributeByIdRaw(requestParameters: DeleteSalesReturnMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1046,6 +1292,72 @@ export class SalesReturnsApi extends runtime.BaseAPI {
      */
     async getSalesReturnById(requestParameters: GetSalesReturnByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SalesReturn> {
         const response = await this.getSalesReturnByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Возврата покупателя.
+     * Получить файлы Возврата покупателя
+     */
+    async getSalesReturnFilesRaw(requestParameters: GetSalesReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getSalesReturnFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/salesreturn/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Возврата покупателя.
+     * Получить файлы Возврата покупателя
+     */
+    async getSalesReturnFiles(requestParameters: GetSalesReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getSalesReturnFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1922,6 +2234,36 @@ export class SalesReturnsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddSalesReturnFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddSalesReturnFileAcceptEnum = typeof AddSalesReturnFileAcceptEnum[keyof typeof AddSalesReturnFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddSalesReturnFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddSalesReturnFileContentTypeEnum = typeof AddSalesReturnFileContentTypeEnum[keyof typeof AddSalesReturnFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddSalesReturnFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddSalesReturnFilesAcceptEnum = typeof AddSalesReturnFilesAcceptEnum[keyof typeof AddSalesReturnFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddSalesReturnFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddSalesReturnFilesContentTypeEnum = typeof AddSalesReturnFilesContentTypeEnum[keyof typeof AddSalesReturnFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateSalesReturnAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2027,6 +2369,14 @@ export type DeleteSalesReturnBatchContentTypeEnum = typeof DeleteSalesReturnBatc
 /**
  * @export
  */
+export const DeleteSalesReturnFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteSalesReturnFileAcceptEnum = typeof DeleteSalesReturnFileAcceptEnum[keyof typeof DeleteSalesReturnFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteSalesReturnMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2102,6 +2452,14 @@ export const GetSalesReturnByIdAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetSalesReturnByIdAcceptEnum = typeof GetSalesReturnByIdAcceptEnum[keyof typeof GetSalesReturnByIdAcceptEnum];
+/**
+ * @export
+ */
+export const GetSalesReturnFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetSalesReturnFilesAcceptEnum = typeof GetSalesReturnFilesAcceptEnum[keyof typeof GetSalesReturnFilesAcceptEnum];
 /**
  * @export
  */

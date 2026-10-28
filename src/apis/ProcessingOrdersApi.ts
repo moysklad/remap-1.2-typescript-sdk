@@ -23,7 +23,7 @@ import type {
   DocumentMetadata,
   Errors,
   FileUpload,
-  GetProductFiles200Response,
+  GetTaskFiles200Response,
   ProcessingOrder,
   ProcessingOrderList,
   ProcessingOrderPosition,
@@ -47,8 +47,8 @@ import {
     ErrorsToJSON,
     FileUploadFromJSON,
     FileUploadToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     ProcessingOrderFromJSON,
     ProcessingOrderToJSON,
     ProcessingOrderListFromJSON,
@@ -60,6 +60,14 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddProcessingOrderFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddProcessingOrderFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddProcessingOrderFileContentTypeEnum;
+}
 
 export interface AddProcessingOrderFilesRequest {
     id: string;
@@ -297,6 +305,78 @@ export interface UpdateProcessingOrderPositionRequest {
 export class ProcessingOrdersApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Заказу на производство. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Заказу на производство
+     */
+    async addProcessingOrderFileRaw(requestParameters: AddProcessingOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addProcessingOrderFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addProcessingOrderFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/processingorder/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Заказу на производство. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Заказу на производство
+     */
+    async addProcessingOrderFile(requestParameters: AddProcessingOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addProcessingOrderFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Заказу на производство. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к Заказу на производство
      */
@@ -345,7 +425,7 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/processingorder/{id}/files`;
+        let urlPath = `/entity/processingorder/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -1393,7 +1473,7 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данного Заказа на производство.
      * Получить файлы Заказа на производство
      */
-    async getProcessingOrderFilesRaw(requestParameters: GetProcessingOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getProcessingOrderFilesRaw(requestParameters: GetProcessingOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1443,14 +1523,14 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данного Заказа на производство.
      * Получить файлы Заказа на производство
      */
-    async getProcessingOrderFiles(requestParameters: GetProcessingOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getProcessingOrderFiles(requestParameters: GetProcessingOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getProcessingOrderFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2279,6 +2359,21 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
 
 }
 
+/**
+ * @export
+ */
+export const AddProcessingOrderFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddProcessingOrderFileAcceptEnum = typeof AddProcessingOrderFileAcceptEnum[keyof typeof AddProcessingOrderFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddProcessingOrderFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddProcessingOrderFileContentTypeEnum = typeof AddProcessingOrderFileContentTypeEnum[keyof typeof AddProcessingOrderFileContentTypeEnum];
 /**
  * @export
  */

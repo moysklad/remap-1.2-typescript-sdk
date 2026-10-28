@@ -23,6 +23,8 @@ import type {
   Errors,
   FactureOut,
   FactureOutList,
+  FileUpload,
+  GetTaskFiles200Response,
   State,
   StateRowResult,
 } from '../models/index.js';
@@ -43,11 +45,31 @@ import {
     FactureOutToJSON,
     FactureOutListFromJSON,
     FactureOutListToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     StateFromJSON,
     StateToJSON,
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddFactureOutFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddFactureOutFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddFactureOutFileContentTypeEnum;
+}
+
+export interface AddFactureOutFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddFactureOutFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddFactureOutFilesContentTypeEnum;
+}
 
 export interface CreateFactureOutRequest {
     factureOut: Omit<FactureOut, 'id'|'accountId'|'created'|'deleted'|'printed'|'published'|'sum'|'updated'|'vatSum'>;
@@ -92,6 +114,13 @@ export interface DeleteFactureOutRequest {
     acceptEncoding?: string;
 }
 
+export interface DeleteFactureOutFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteFactureOutFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteFactureOutMetadataAttributeByIdRequest {
     id: string;
     accept?: DeleteFactureOutMetadataAttributeByIdAcceptEnum;
@@ -115,6 +144,14 @@ export interface GetFactureOutByIdRequest {
     id: string;
     expand?: string;
     accept?: GetFactureOutByIdAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetFactureOutFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetFactureOutFilesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -196,6 +233,150 @@ export interface UpdateFactureOutMetadataStateByIdRequest {
  * 
  */
 export class FactureOutsApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Счету-фактуре выданному. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Счету-фактуре выданному
+     */
+    async addFactureOutFileRaw(requestParameters: AddFactureOutFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addFactureOutFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addFactureOutFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/factureout/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Счету-фактуре выданному. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Счету-фактуре выданному
+     */
+    async addFactureOutFile(requestParameters: AddFactureOutFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addFactureOutFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Счету-фактуре выданному. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Счету-фактуре выданному
+     */
+    async addFactureOutFilesRaw(requestParameters: AddFactureOutFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addFactureOutFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addFactureOutFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/factureout/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Счету-фактуре выданному. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Счету-фактуре выданному
+     */
+    async addFactureOutFiles(requestParameters: AddFactureOutFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addFactureOutFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создание Счета-фактуры выданного
@@ -575,6 +756,71 @@ export class FactureOutsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Счета-фактуры выданного.
+     * Удалить файл Счета-фактуры выданного
+     */
+    async deleteFactureOutFileRaw(requestParameters: DeleteFactureOutFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteFactureOutFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteFactureOutFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/factureout/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Счета-фактуры выданного.
+     * Удалить файл Счета-фактуры выданного
+     */
+    async deleteFactureOutFile(requestParameters: DeleteFactureOutFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteFactureOutFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле Счета-фактуры выданного
      */
     async deleteFactureOutMetadataAttributeByIdRaw(requestParameters: DeleteFactureOutMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -805,6 +1051,72 @@ export class FactureOutsApi extends runtime.BaseAPI {
      */
     async getFactureOutById(requestParameters: GetFactureOutByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FactureOut> {
         const response = await this.getFactureOutByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Счета-фактуры выданного.
+     * Получить файлы Счета-фактуры выданного
+     */
+    async getFactureOutFilesRaw(requestParameters: GetFactureOutFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getFactureOutFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/factureout/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Счета-фактуры выданного.
+     * Получить файлы Счета-фактуры выданного
+     */
+    async getFactureOutFiles(requestParameters: GetFactureOutFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getFactureOutFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1444,6 +1756,36 @@ export class FactureOutsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddFactureOutFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddFactureOutFileAcceptEnum = typeof AddFactureOutFileAcceptEnum[keyof typeof AddFactureOutFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddFactureOutFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddFactureOutFileContentTypeEnum = typeof AddFactureOutFileContentTypeEnum[keyof typeof AddFactureOutFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddFactureOutFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddFactureOutFilesAcceptEnum = typeof AddFactureOutFilesAcceptEnum[keyof typeof AddFactureOutFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddFactureOutFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddFactureOutFilesContentTypeEnum = typeof AddFactureOutFilesContentTypeEnum[keyof typeof AddFactureOutFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateFactureOutAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1527,6 +1869,14 @@ export type DeleteFactureOutAcceptEnum = typeof DeleteFactureOutAcceptEnum[keyof
 /**
  * @export
  */
+export const DeleteFactureOutFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteFactureOutFileAcceptEnum = typeof DeleteFactureOutFileAcceptEnum[keyof typeof DeleteFactureOutFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteFactureOutMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1563,6 +1913,14 @@ export const GetFactureOutByIdAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetFactureOutByIdAcceptEnum = typeof GetFactureOutByIdAcceptEnum[keyof typeof GetFactureOutByIdAcceptEnum];
+/**
+ * @export
+ */
+export const GetFactureOutFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetFactureOutFilesAcceptEnum = typeof GetFactureOutFilesAcceptEnum[keyof typeof GetFactureOutFilesAcceptEnum];
 /**
  * @export
  */

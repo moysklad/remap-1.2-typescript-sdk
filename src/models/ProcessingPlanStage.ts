@@ -28,12 +28,13 @@ import {
     ProcessingProcessPositionToJSONTyped,
 } from './ProcessingProcessPosition.js';
 
+import * as ProcessingPlanStagePolymorphicParent from './EntityWithMeta.js';
 /**
  * Этап Техкарты
  * @export
  * @interface ProcessingPlanStage
  */
-export interface ProcessingPlanStage {
+export interface ProcessingPlanStageOwn {
     /**
      * 
      * @type {Meta}
@@ -89,6 +90,7 @@ export interface ProcessingPlanStage {
      */
     processingProcessPosition?: ProcessingProcessPosition;
 }
+export type ProcessingPlanStage = ProcessingPlanStageOwn & ProcessingPlanStagePolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -107,6 +109,7 @@ export function ProcessingPlanStageFromJSONTyped(json: any, ignoreDiscriminator:
         return json;
     }
     return {
+        ...ProcessingPlanStagePolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -128,6 +131,7 @@ export function ProcessingPlanStageToJSONTyped(value?: Omit<ProcessingPlanStage,
         return value;
     }
     return {
+        ...ProcessingPlanStagePolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'enableHourAccounting': value['enableHourAccounting'],
         'cost': value['cost'],

@@ -21,6 +21,8 @@ import type {
   DeleteInvoiceOutBatch200ResponseInner,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   RetailShift,
   RetailShiftList,
 } from '../models/index.js';
@@ -37,11 +39,31 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     RetailShiftFromJSON,
     RetailShiftToJSON,
     RetailShiftListFromJSON,
     RetailShiftListToJSON,
 } from '../models/index.js';
+
+export interface AddRetailShiftFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddRetailShiftFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddRetailShiftFileContentTypeEnum;
+}
+
+export interface AddRetailShiftFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddRetailShiftFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddRetailShiftFilesContentTypeEnum;
+}
 
 export interface CreateRetailShiftRequest {
     retailShift: Omit<RetailShift, 'id'|'accountId'|'agentAccount'|'contract'|'created'|'deleted'|'operations'|'paymentOperations'|'printed'|'proceedsCash'|'proceedsNoCash'|'published'|'receivedCash'|'receivedNoCash'|'updated'|'vatEnabled'>;
@@ -79,6 +101,13 @@ export interface DeleteRetailShiftBatchRequest {
     contentType?: DeleteRetailShiftBatchContentTypeEnum;
 }
 
+export interface DeleteRetailShiftFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteRetailShiftFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteRetailShiftMetadataAttributeByIdRequest {
     id: string;
     accept?: DeleteRetailShiftMetadataAttributeByIdAcceptEnum;
@@ -89,6 +118,14 @@ export interface GetRetailShiftByIdRequest {
     id: string;
     expand?: string;
     accept?: GetRetailShiftByIdAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetRetailShiftFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetRetailShiftFilesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -145,6 +182,150 @@ export interface UpdateRetailShiftMetadataAttributeByIdRequest {
  * 
  */
 export class RetailShiftsApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Розничной смене. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Розничной смене
+     */
+    async addRetailShiftFileRaw(requestParameters: AddRetailShiftFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addRetailShiftFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addRetailShiftFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/retailshift/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Розничной смене. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Розничной смене
+     */
+    async addRetailShiftFile(requestParameters: AddRetailShiftFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addRetailShiftFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Розничной смене. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Розничной смене
+     */
+    async addRetailShiftFilesRaw(requestParameters: AddRetailShiftFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addRetailShiftFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addRetailShiftFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/retailshift/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Розничной смене. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Розничной смене
+     */
+    async addRetailShiftFiles(requestParameters: AddRetailShiftFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addRetailShiftFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать Розничную смену
@@ -458,6 +639,71 @@ export class RetailShiftsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Розничной смены.
+     * Удалить файл Розничной смены
+     */
+    async deleteRetailShiftFileRaw(requestParameters: DeleteRetailShiftFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteRetailShiftFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteRetailShiftFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/retailshift/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Розничной смены.
+     * Удалить файл Розничной смены
+     */
+    async deleteRetailShiftFile(requestParameters: DeleteRetailShiftFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteRetailShiftFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле Розничной смены
      */
     async deleteRetailShiftMetadataAttributeByIdRaw(requestParameters: DeleteRetailShiftMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -569,6 +815,72 @@ export class RetailShiftsApi extends runtime.BaseAPI {
      */
     async getRetailShiftById(requestParameters: GetRetailShiftByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RetailShift> {
         const response = await this.getRetailShiftByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Розничной смены.
+     * Получить файлы Розничной смены
+     */
+    async getRetailShiftFilesRaw(requestParameters: GetRetailShiftFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getRetailShiftFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/retailshift/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Розничной смены.
+     * Получить файлы Розничной смены
+     */
+    async getRetailShiftFiles(requestParameters: GetRetailShiftFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getRetailShiftFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -996,6 +1308,36 @@ export class RetailShiftsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddRetailShiftFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddRetailShiftFileAcceptEnum = typeof AddRetailShiftFileAcceptEnum[keyof typeof AddRetailShiftFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddRetailShiftFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddRetailShiftFileContentTypeEnum = typeof AddRetailShiftFileContentTypeEnum[keyof typeof AddRetailShiftFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddRetailShiftFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddRetailShiftFilesAcceptEnum = typeof AddRetailShiftFilesAcceptEnum[keyof typeof AddRetailShiftFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddRetailShiftFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddRetailShiftFilesContentTypeEnum = typeof AddRetailShiftFilesContentTypeEnum[keyof typeof AddRetailShiftFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateRetailShiftAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1064,6 +1406,14 @@ export type DeleteRetailShiftBatchContentTypeEnum = typeof DeleteRetailShiftBatc
 /**
  * @export
  */
+export const DeleteRetailShiftFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteRetailShiftFileAcceptEnum = typeof DeleteRetailShiftFileAcceptEnum[keyof typeof DeleteRetailShiftFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteRetailShiftMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1077,6 +1427,14 @@ export const GetRetailShiftByIdAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetRetailShiftByIdAcceptEnum = typeof GetRetailShiftByIdAcceptEnum[keyof typeof GetRetailShiftByIdAcceptEnum];
+/**
+ * @export
+ */
+export const GetRetailShiftFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetRetailShiftFilesAcceptEnum = typeof GetRetailShiftFilesAcceptEnum[keyof typeof GetRetailShiftFilesAcceptEnum];
 /**
  * @export
  */

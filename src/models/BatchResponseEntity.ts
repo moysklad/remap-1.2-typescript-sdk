@@ -21,6 +21,7 @@ import {
     MetaToJSONTyped,
 } from './Meta.js';
 
+import * as BatchResponseEntityPolymorphicAccount from './Account.js';
 import * as BatchResponseEntityPolymorphicBundle from './Bundle.js';
 import * as BatchResponseEntityPolymorphicBundleComponent from './BundleComponent.js';
 import * as BatchResponseEntityPolymorphicCashIn from './CashIn.js';
@@ -31,6 +32,7 @@ import * as BatchResponseEntityPolymorphicCommissionReportInReturnedPosition fro
 import * as BatchResponseEntityPolymorphicCommissionReportOut from './CommissionReportOut.js';
 import * as BatchResponseEntityPolymorphicCommissionReportOutPosition from './CommissionReportOutPosition.js';
 import * as BatchResponseEntityPolymorphicConsignment from './Consignment.js';
+import * as BatchResponseEntityPolymorphicContactPerson from './ContactPerson.js';
 import * as BatchResponseEntityPolymorphicContract from './Contract.js';
 import * as BatchResponseEntityPolymorphicCounterparty from './Counterparty.js';
 import * as BatchResponseEntityPolymorphicCounterpartyAdjustment from './CounterpartyAdjustment.js';
@@ -52,8 +54,10 @@ import * as BatchResponseEntityPolymorphicInventory from './Inventory.js';
 import * as BatchResponseEntityPolymorphicInventoryPosition from './InventoryPosition.js';
 import * as BatchResponseEntityPolymorphicLoss from './Loss.js';
 import * as BatchResponseEntityPolymorphicLossPosition from './LossPosition.js';
+import * as BatchResponseEntityPolymorphicStoreBalance from './StoreBalance.js';
 import * as BatchResponseEntityPolymorphicMove from './Move.js';
 import * as BatchResponseEntityPolymorphicMovePosition from './MovePosition.js';
+import * as BatchResponseEntityPolymorphicNote from './Note.js';
 import * as BatchResponseEntityPolymorphicOrganization from './Organization.js';
 import * as BatchResponseEntityPolymorphicPaymentIn from './PaymentIn.js';
 import * as BatchResponseEntityPolymorphicPaymentOut from './PaymentOut.js';
@@ -68,6 +72,11 @@ import * as BatchResponseEntityPolymorphicProcessingOrder from './ProcessingOrde
 import * as BatchResponseEntityPolymorphicProcessingOrderPosition from './ProcessingOrderPosition.js';
 import * as BatchResponseEntityPolymorphicProcessingPlan from './ProcessingPlan.js';
 import * as BatchResponseEntityPolymorphicProcessingPlanFolder from './ProcessingPlanFolder.js';
+import * as BatchResponseEntityPolymorphicProcessingPlanMaterial from './ProcessingPlanMaterial.js';
+import * as BatchResponseEntityPolymorphicProcessingPlanProduct from './ProcessingPlanProduct.js';
+import * as BatchResponseEntityPolymorphicProcessingPlanStage from './ProcessingPlanStage.js';
+import * as BatchResponseEntityPolymorphicProcessingMaterial from './ProcessingMaterial.js';
+import * as BatchResponseEntityPolymorphicProcessingProduct from './ProcessingProduct.js';
 import * as BatchResponseEntityPolymorphicProcessingProcess from './ProcessingProcess.js';
 import * as BatchResponseEntityPolymorphicProcessingProcessPosition from './ProcessingProcessPosition.js';
 import * as BatchResponseEntityPolymorphicProcessingStage from './ProcessingStage.js';
@@ -149,6 +158,7 @@ export function BatchResponseEntityFromJSONTyped(json: any, ignoreDiscriminator:
     if (!ignoreDiscriminator) {
         const discriminator = readBatchResponseEntityPolymorphicDiscriminator(json);
         const converters: Record<string, (value: any) => any> = {
+            'account': BatchResponseEntityPolymorphicAccount.AccountFromJSON,
             'bundle': BatchResponseEntityPolymorphicBundle.BundleFromJSON,
             'bundlecomponent': BatchResponseEntityPolymorphicBundleComponent.BundleComponentFromJSON,
             'cashin': BatchResponseEntityPolymorphicCashIn.CashInFromJSON,
@@ -159,6 +169,7 @@ export function BatchResponseEntityFromJSONTyped(json: any, ignoreDiscriminator:
             'commissionreportout': BatchResponseEntityPolymorphicCommissionReportOut.CommissionReportOutFromJSON,
             'commissionreportoutposition': BatchResponseEntityPolymorphicCommissionReportOutPosition.CommissionReportOutPositionFromJSON,
             'consignment': BatchResponseEntityPolymorphicConsignment.ConsignmentFromJSON,
+            'contactperson': BatchResponseEntityPolymorphicContactPerson.ContactPersonFromJSON,
             'contract': BatchResponseEntityPolymorphicContract.ContractFromJSON,
             'counterparty': BatchResponseEntityPolymorphicCounterparty.CounterpartyFromJSON,
             'counterpartyadjustment': BatchResponseEntityPolymorphicCounterpartyAdjustment.CounterpartyAdjustmentFromJSON,
@@ -180,8 +191,10 @@ export function BatchResponseEntityFromJSONTyped(json: any, ignoreDiscriminator:
             'inventoryposition': BatchResponseEntityPolymorphicInventoryPosition.InventoryPositionFromJSON,
             'loss': BatchResponseEntityPolymorphicLoss.LossFromJSON,
             'lossposition': BatchResponseEntityPolymorphicLossPosition.LossPositionFromJSON,
+            'minimumstock': BatchResponseEntityPolymorphicStoreBalance.StoreBalanceFromJSON,
             'move': BatchResponseEntityPolymorphicMove.MoveFromJSON,
             'moveposition': BatchResponseEntityPolymorphicMovePosition.MovePositionFromJSON,
+            'note': BatchResponseEntityPolymorphicNote.NoteFromJSON,
             'organization': BatchResponseEntityPolymorphicOrganization.OrganizationFromJSON,
             'paymentin': BatchResponseEntityPolymorphicPaymentIn.PaymentInFromJSON,
             'paymentout': BatchResponseEntityPolymorphicPaymentOut.PaymentOutFromJSON,
@@ -196,6 +209,11 @@ export function BatchResponseEntityFromJSONTyped(json: any, ignoreDiscriminator:
             'processingorderposition': BatchResponseEntityPolymorphicProcessingOrderPosition.ProcessingOrderPositionFromJSON,
             'processingplan': BatchResponseEntityPolymorphicProcessingPlan.ProcessingPlanFromJSON,
             'processingplanfolder': BatchResponseEntityPolymorphicProcessingPlanFolder.ProcessingPlanFolderFromJSON,
+            'processingplanmaterial': BatchResponseEntityPolymorphicProcessingPlanMaterial.ProcessingPlanMaterialFromJSON,
+            'processingplanresult': BatchResponseEntityPolymorphicProcessingPlanProduct.ProcessingPlanProductFromJSON,
+            'processingplanstages': BatchResponseEntityPolymorphicProcessingPlanStage.ProcessingPlanStageFromJSON,
+            'processingpositionmaterial': BatchResponseEntityPolymorphicProcessingMaterial.ProcessingMaterialFromJSON,
+            'processingpositionresult': BatchResponseEntityPolymorphicProcessingProduct.ProcessingProductFromJSON,
             'processingprocess': BatchResponseEntityPolymorphicProcessingProcess.ProcessingProcessFromJSON,
             'processingprocessposition': BatchResponseEntityPolymorphicProcessingProcessPosition.ProcessingProcessPositionFromJSON,
             'processingstage': BatchResponseEntityPolymorphicProcessingStage.ProcessingStageFromJSON,
@@ -252,6 +270,7 @@ export function BatchResponseEntityToJSONTyped(value?: BatchResponseEntity | nul
     if (!ignoreDiscriminator) {
         const discriminator = readBatchResponseEntityPolymorphicDiscriminator(value);
         const converters: Record<string, (item: any) => any> = {
+            'account': BatchResponseEntityPolymorphicAccount.AccountToJSON,
             'bundle': BatchResponseEntityPolymorphicBundle.BundleToJSON,
             'bundlecomponent': BatchResponseEntityPolymorphicBundleComponent.BundleComponentToJSON,
             'cashin': BatchResponseEntityPolymorphicCashIn.CashInToJSON,
@@ -262,6 +281,7 @@ export function BatchResponseEntityToJSONTyped(value?: BatchResponseEntity | nul
             'commissionreportout': BatchResponseEntityPolymorphicCommissionReportOut.CommissionReportOutToJSON,
             'commissionreportoutposition': BatchResponseEntityPolymorphicCommissionReportOutPosition.CommissionReportOutPositionToJSON,
             'consignment': BatchResponseEntityPolymorphicConsignment.ConsignmentToJSON,
+            'contactperson': BatchResponseEntityPolymorphicContactPerson.ContactPersonToJSON,
             'contract': BatchResponseEntityPolymorphicContract.ContractToJSON,
             'counterparty': BatchResponseEntityPolymorphicCounterparty.CounterpartyToJSON,
             'counterpartyadjustment': BatchResponseEntityPolymorphicCounterpartyAdjustment.CounterpartyAdjustmentToJSON,
@@ -283,8 +303,10 @@ export function BatchResponseEntityToJSONTyped(value?: BatchResponseEntity | nul
             'inventoryposition': BatchResponseEntityPolymorphicInventoryPosition.InventoryPositionToJSON,
             'loss': BatchResponseEntityPolymorphicLoss.LossToJSON,
             'lossposition': BatchResponseEntityPolymorphicLossPosition.LossPositionToJSON,
+            'minimumstock': BatchResponseEntityPolymorphicStoreBalance.StoreBalanceToJSON,
             'move': BatchResponseEntityPolymorphicMove.MoveToJSON,
             'moveposition': BatchResponseEntityPolymorphicMovePosition.MovePositionToJSON,
+            'note': BatchResponseEntityPolymorphicNote.NoteToJSON,
             'organization': BatchResponseEntityPolymorphicOrganization.OrganizationToJSON,
             'paymentin': BatchResponseEntityPolymorphicPaymentIn.PaymentInToJSON,
             'paymentout': BatchResponseEntityPolymorphicPaymentOut.PaymentOutToJSON,
@@ -299,6 +321,11 @@ export function BatchResponseEntityToJSONTyped(value?: BatchResponseEntity | nul
             'processingorderposition': BatchResponseEntityPolymorphicProcessingOrderPosition.ProcessingOrderPositionToJSON,
             'processingplan': BatchResponseEntityPolymorphicProcessingPlan.ProcessingPlanToJSON,
             'processingplanfolder': BatchResponseEntityPolymorphicProcessingPlanFolder.ProcessingPlanFolderToJSON,
+            'processingplanmaterial': BatchResponseEntityPolymorphicProcessingPlanMaterial.ProcessingPlanMaterialToJSON,
+            'processingplanresult': BatchResponseEntityPolymorphicProcessingPlanProduct.ProcessingPlanProductToJSON,
+            'processingplanstages': BatchResponseEntityPolymorphicProcessingPlanStage.ProcessingPlanStageToJSON,
+            'processingpositionmaterial': BatchResponseEntityPolymorphicProcessingMaterial.ProcessingMaterialToJSON,
+            'processingpositionresult': BatchResponseEntityPolymorphicProcessingProduct.ProcessingProductToJSON,
             'processingprocess': BatchResponseEntityPolymorphicProcessingProcess.ProcessingProcessToJSON,
             'processingprocessposition': BatchResponseEntityPolymorphicProcessingProcessPosition.ProcessingProcessPositionToJSON,
             'processingstage': BatchResponseEntityPolymorphicProcessingStage.ProcessingStageToJSON,

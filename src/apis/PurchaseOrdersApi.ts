@@ -24,6 +24,8 @@ import type {
   Errors,
   EventNote,
   EventNoteList,
+  FileUpload,
+  GetTaskFiles200Response,
   PurchaseOrder,
   PurchaseOrderList,
   PurchaseOrderPosition,
@@ -50,6 +52,10 @@ import {
     EventNoteToJSON,
     EventNoteListFromJSON,
     EventNoteListToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     PurchaseOrderFromJSON,
     PurchaseOrderToJSON,
     PurchaseOrderListFromJSON,
@@ -63,6 +69,22 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddPurchaseOrderFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddPurchaseOrderFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddPurchaseOrderFileContentTypeEnum;
+}
+
+export interface AddPurchaseOrderFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddPurchaseOrderFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddPurchaseOrderFilesContentTypeEnum;
+}
 
 export interface CreatePurchaseOrderRequest {
     purchaseOrder: Omit<PurchaseOrder, 'id'|'accountId'|'created'|'deleted'|'updated'|'printed'|'published'|'vatSum'|'sum'|'payedSum'|'shippedSum'|'invoicedSum'|'waitSum'>;
@@ -149,6 +171,13 @@ export interface DeletePurchaseOrderBatchRequest {
     contentType?: DeletePurchaseOrderBatchContentTypeEnum;
 }
 
+export interface DeletePurchaseOrderFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeletePurchaseOrderFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeletePurchaseOrderMetadataAttributeByIdRequest {
     id: string;
     accept?: DeletePurchaseOrderMetadataAttributeByIdAcceptEnum;
@@ -202,6 +231,14 @@ export interface GetPurchaseOrderByIdRequest {
     accept?: GetPurchaseOrderByIdAcceptEnum;
     acceptEncoding?: string;
     contentType?: GetPurchaseOrderByIdContentTypeEnum;
+}
+
+export interface GetPurchaseOrderFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetPurchaseOrderFilesAcceptEnum;
+    acceptEncoding?: string;
 }
 
 export interface GetPurchaseOrderListRequest {
@@ -342,6 +379,150 @@ export interface UpdatePurchaseOrderPositionRequest {
  * 
  */
 export class PurchaseOrdersApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Заказу поставщику. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Заказу поставщику
+     */
+    async addPurchaseOrderFileRaw(requestParameters: AddPurchaseOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addPurchaseOrderFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addPurchaseOrderFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/purchaseorder/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Заказу поставщику. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Заказу поставщику
+     */
+    async addPurchaseOrderFile(requestParameters: AddPurchaseOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addPurchaseOrderFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Заказу поставщику. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Заказу поставщику
+     */
+    async addPurchaseOrderFilesRaw(requestParameters: AddPurchaseOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addPurchaseOrderFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addPurchaseOrderFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/purchaseorder/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Заказу поставщику. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Заказу поставщику
+     */
+    async addPurchaseOrderFiles(requestParameters: AddPurchaseOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addPurchaseOrderFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать PurchaseOrder
@@ -1075,6 +1256,71 @@ export class PurchaseOrdersApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Заказа поставщику.
+     * Удалить файл Заказа поставщику
+     */
+    async deletePurchaseOrderFileRaw(requestParameters: DeletePurchaseOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deletePurchaseOrderFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deletePurchaseOrderFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/purchaseorder/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Заказа поставщику.
+     * Удалить файл Заказа поставщику
+     */
+    async deletePurchaseOrderFile(requestParameters: DeletePurchaseOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deletePurchaseOrderFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле PurchaseOrder
      */
     async deletePurchaseOrderMetadataAttributeByIdRaw(requestParameters: DeletePurchaseOrderMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1534,6 +1780,72 @@ export class PurchaseOrdersApi extends runtime.BaseAPI {
      */
     async getPurchaseOrderById(requestParameters: GetPurchaseOrderByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PurchaseOrder> {
         const response = await this.getPurchaseOrderByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Заказа поставщику.
+     * Получить файлы Заказа поставщику
+     */
+    async getPurchaseOrderFilesRaw(requestParameters: GetPurchaseOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getPurchaseOrderFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/purchaseorder/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Заказа поставщику.
+     * Получить файлы Заказа поставщику
+     */
+    async getPurchaseOrderFiles(requestParameters: GetPurchaseOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getPurchaseOrderFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -2624,6 +2936,36 @@ export class PurchaseOrdersApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddPurchaseOrderFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddPurchaseOrderFileAcceptEnum = typeof AddPurchaseOrderFileAcceptEnum[keyof typeof AddPurchaseOrderFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddPurchaseOrderFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddPurchaseOrderFileContentTypeEnum = typeof AddPurchaseOrderFileContentTypeEnum[keyof typeof AddPurchaseOrderFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddPurchaseOrderFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddPurchaseOrderFilesAcceptEnum = typeof AddPurchaseOrderFilesAcceptEnum[keyof typeof AddPurchaseOrderFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddPurchaseOrderFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddPurchaseOrderFilesContentTypeEnum = typeof AddPurchaseOrderFilesContentTypeEnum[keyof typeof AddPurchaseOrderFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreatePurchaseOrderAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2789,6 +3131,14 @@ export type DeletePurchaseOrderBatchContentTypeEnum = typeof DeletePurchaseOrder
 /**
  * @export
  */
+export const DeletePurchaseOrderFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeletePurchaseOrderFileAcceptEnum = typeof DeletePurchaseOrderFileAcceptEnum[keyof typeof DeletePurchaseOrderFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeletePurchaseOrderMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2894,6 +3244,14 @@ export const GetPurchaseOrderByIdContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type GetPurchaseOrderByIdContentTypeEnum = typeof GetPurchaseOrderByIdContentTypeEnum[keyof typeof GetPurchaseOrderByIdContentTypeEnum];
+/**
+ * @export
+ */
+export const GetPurchaseOrderFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetPurchaseOrderFilesAcceptEnum = typeof GetPurchaseOrderFilesAcceptEnum[keyof typeof GetPurchaseOrderFilesAcceptEnum];
 /**
  * @export
  */

@@ -24,36 +24,36 @@ import {
 /**
  * 
  * @export
- * @interface GetProductFiles200Response
+ * @interface GetTaskFiles200Response
  */
-export interface GetProductFiles200Response {
+export interface GetTaskFiles200Response {
     /**
      * 
      * @type {MetaList}
-     * @memberof GetProductFiles200Response
+     * @memberof GetTaskFiles200Response
      */
     meta?: MetaList;
     /**
      * 
      * @type {Array<any>}
-     * @memberof GetProductFiles200Response
+     * @memberof GetTaskFiles200Response
      */
     rows?: Array<any>;
 }
 
 
 /**
- * Check if a given object implements the GetProductFiles200Response interface.
+ * Check if a given object implements the GetTaskFiles200Response interface.
  */
-export function instanceOfGetProductFiles200Response(value: object): value is GetProductFiles200Response {
+export function instanceOfGetTaskFiles200Response(value: object): value is GetTaskFiles200Response {
     return true;
 }
 
-export function GetProductFiles200ResponseFromJSON(json: any): GetProductFiles200Response {
-    return GetProductFiles200ResponseFromJSONTyped(json, false);
+export function GetTaskFiles200ResponseFromJSON(json: any): GetTaskFiles200Response {
+    return GetTaskFiles200ResponseFromJSONTyped(json, false);
 }
 
-export function GetProductFiles200ResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): GetProductFiles200Response {
+export function GetTaskFiles200ResponseFromJSONTyped(json: any, ignoreDiscriminator: boolean): GetTaskFiles200Response {
     if (json == null) {
         return json;
     }
@@ -63,11 +63,11 @@ export function GetProductFiles200ResponseFromJSONTyped(json: any, ignoreDiscrim
     };
 }
 
-export function GetProductFiles200ResponseToJSON(json: any): GetProductFiles200Response {
-    return GetProductFiles200ResponseToJSONTyped(json, false);
+export function GetTaskFiles200ResponseToJSON(json: any): GetTaskFiles200Response {
+    return GetTaskFiles200ResponseToJSONTyped(json, false);
 }
 
-export function GetProductFiles200ResponseToJSONTyped(value?: GetProductFiles200Response | null, ignoreDiscriminator: boolean = false): any {
+export function GetTaskFiles200ResponseToJSONTyped(value?: GetTaskFiles200Response | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }

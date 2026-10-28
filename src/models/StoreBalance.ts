@@ -28,12 +28,13 @@ import {
     StoreToJSONTyped,
 } from './Store.js';
 
+import * as StoreBalancePolymorphicParent from './EntityWithMeta.js';
 /**
  * Неснижаемый остаток по складу
  * @export
  * @interface StoreBalance
  */
-export interface StoreBalance {
+export interface StoreBalanceOwn {
     /**
      * ID позиции неснижаемого остатка
      * @type {string}
@@ -65,6 +66,7 @@ export interface StoreBalance {
      */
     quantity?: number;
 }
+export type StoreBalance = StoreBalanceOwn & StoreBalancePolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -83,6 +85,7 @@ export function StoreBalanceFromJSONTyped(json: any, ignoreDiscriminator: boolea
         return json;
     }
     return {
+        ...StoreBalancePolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
@@ -100,6 +103,7 @@ export function StoreBalanceToJSONTyped(value?: Omit<StoreBalance, 'id'|'account
         return value;
     }
     return {
+        ...StoreBalancePolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'store': StoreToJSON(value['store']),
         'quantity': value['quantity'],

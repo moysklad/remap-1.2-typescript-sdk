@@ -22,6 +22,8 @@ import type {
   DeleteRowResult,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   InternalOrder,
   InternalOrderList,
   InternalOrderPosition,
@@ -44,6 +46,10 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     InternalOrderFromJSON,
     InternalOrderToJSON,
     InternalOrderListFromJSON,
@@ -57,6 +63,22 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddInternalOrderFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddInternalOrderFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddInternalOrderFileContentTypeEnum;
+}
+
+export interface AddInternalOrderFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddInternalOrderFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddInternalOrderFilesContentTypeEnum;
+}
 
 export interface CreateInternalOrderRequest {
     internalOrder: Omit<InternalOrder, 'id'|'accountId'|'created'|'deleted'|'updated'|'printed'|'published'|'shared'|'vatSum'|'sum'>;
@@ -127,6 +149,13 @@ export interface DeleteInternalOrderBatchRequest {
     contentType?: DeleteInternalOrderBatchContentTypeEnum;
 }
 
+export interface DeleteInternalOrderFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteInternalOrderFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteInternalOrderMetadataAttributeByIdRequest {
     id: string;
     accept?: DeleteInternalOrderMetadataAttributeByIdAcceptEnum;
@@ -164,6 +193,14 @@ export interface GetInternalOrderByIdRequest {
     accept?: GetInternalOrderByIdAcceptEnum;
     acceptEncoding?: string;
     contentType?: GetInternalOrderByIdContentTypeEnum;
+}
+
+export interface GetInternalOrderFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetInternalOrderFilesAcceptEnum;
+    acceptEncoding?: string;
 }
 
 export interface GetInternalOrderListRequest {
@@ -274,6 +311,150 @@ export interface UpdateInternalOrderPositionRequest {
  * 
  */
 export class InternalOrdersApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Внутреннему заказу. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Внутреннему заказу
+     */
+    async addInternalOrderFileRaw(requestParameters: AddInternalOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addInternalOrderFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addInternalOrderFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/internalorder/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Внутреннему заказу. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Внутреннему заказу
+     */
+    async addInternalOrderFile(requestParameters: AddInternalOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addInternalOrderFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Внутреннему заказу. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Внутреннему заказу
+     */
+    async addInternalOrderFilesRaw(requestParameters: AddInternalOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addInternalOrderFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addInternalOrderFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/internalorder/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Внутреннему заказу. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Внутреннему заказу
+     */
+    async addInternalOrderFiles(requestParameters: AddInternalOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addInternalOrderFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать InternalOrder
@@ -863,6 +1044,71 @@ export class InternalOrdersApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Внутреннего заказа.
+     * Удалить файл Внутреннего заказа
+     */
+    async deleteInternalOrderFileRaw(requestParameters: DeleteInternalOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteInternalOrderFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteInternalOrderFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/internalorder/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Внутреннего заказа.
+     * Удалить файл Внутреннего заказа
+     */
+    async deleteInternalOrderFile(requestParameters: DeleteInternalOrderFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteInternalOrderFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле InternalOrder
      */
     async deleteInternalOrderMetadataAttributeByIdRaw(requestParameters: DeleteInternalOrderMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1182,6 +1428,72 @@ export class InternalOrdersApi extends runtime.BaseAPI {
      */
     async getInternalOrderById(requestParameters: GetInternalOrderByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<InternalOrder> {
         const response = await this.getInternalOrderByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Внутреннего заказа.
+     * Получить файлы Внутреннего заказа
+     */
+    async getInternalOrderFilesRaw(requestParameters: GetInternalOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getInternalOrderFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/internalorder/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Внутреннего заказа.
+     * Получить файлы Внутреннего заказа
+     */
+    async getInternalOrderFiles(requestParameters: GetInternalOrderFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getInternalOrderFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -2036,6 +2348,36 @@ export class InternalOrdersApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddInternalOrderFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddInternalOrderFileAcceptEnum = typeof AddInternalOrderFileAcceptEnum[keyof typeof AddInternalOrderFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddInternalOrderFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddInternalOrderFileContentTypeEnum = typeof AddInternalOrderFileContentTypeEnum[keyof typeof AddInternalOrderFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddInternalOrderFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddInternalOrderFilesAcceptEnum = typeof AddInternalOrderFilesAcceptEnum[keyof typeof AddInternalOrderFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddInternalOrderFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddInternalOrderFilesContentTypeEnum = typeof AddInternalOrderFilesContentTypeEnum[keyof typeof AddInternalOrderFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateInternalOrderAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2171,6 +2513,14 @@ export type DeleteInternalOrderBatchContentTypeEnum = typeof DeleteInternalOrder
 /**
  * @export
  */
+export const DeleteInternalOrderFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteInternalOrderFileAcceptEnum = typeof DeleteInternalOrderFileAcceptEnum[keyof typeof DeleteInternalOrderFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteInternalOrderMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2243,6 +2593,14 @@ export const GetInternalOrderByIdContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type GetInternalOrderByIdContentTypeEnum = typeof GetInternalOrderByIdContentTypeEnum[keyof typeof GetInternalOrderByIdContentTypeEnum];
+/**
+ * @export
+ */
+export const GetInternalOrderFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetInternalOrderFilesAcceptEnum = typeof GetInternalOrderFilesAcceptEnum[keyof typeof GetInternalOrderFilesAcceptEnum];
 /**
  * @export
  */

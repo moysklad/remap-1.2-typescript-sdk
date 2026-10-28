@@ -19,6 +19,8 @@ import type {
   AttributeMetaInfoList,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   PrepaymentReturn,
   PrepaymentReturnList,
   PrepaymentReturnPosition,
@@ -35,6 +37,10 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     PrepaymentReturnFromJSON,
     PrepaymentReturnToJSON,
     PrepaymentReturnListFromJSON,
@@ -48,6 +54,22 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddPrepaymentReturnFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddPrepaymentReturnFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddPrepaymentReturnFileContentTypeEnum;
+}
+
+export interface AddPrepaymentReturnFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddPrepaymentReturnFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddPrepaymentReturnFilesContentTypeEnum;
+}
 
 export interface CreatePrepaymentReturnMetadataAttributeRequest {
     attributeMetaInfo: AttributeMetaInfo;
@@ -76,6 +98,13 @@ export interface DeletePrepaymentReturnRequest {
     acceptEncoding?: string;
 }
 
+export interface DeletePrepaymentReturnFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeletePrepaymentReturnFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeletePrepaymentReturnMetadataAttributeByIdRequest {
     id: string;
     accept?: DeletePrepaymentReturnMetadataAttributeByIdAcceptEnum;
@@ -93,6 +122,14 @@ export interface GetPrepaymentReturnByIdRequest {
     expand?: string;
     fields?: GetPrepaymentReturnByIdFieldsEnum;
     accept?: GetPrepaymentReturnByIdAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetPrepaymentReturnFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetPrepaymentReturnFilesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -175,6 +212,150 @@ export interface UpdatePrepaymentReturnMetadataStateByIdRequest {
  * 
  */
 export class PrepaymentReturnsApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Возврату предоплаты. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Возврату предоплаты
+     */
+    async addPrepaymentReturnFileRaw(requestParameters: AddPrepaymentReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addPrepaymentReturnFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addPrepaymentReturnFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/prepaymentreturn/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Возврату предоплаты. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Возврату предоплаты
+     */
+    async addPrepaymentReturnFile(requestParameters: AddPrepaymentReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addPrepaymentReturnFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Возврату предоплаты. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Возврату предоплаты
+     */
+    async addPrepaymentReturnFilesRaw(requestParameters: AddPrepaymentReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addPrepaymentReturnFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addPrepaymentReturnFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/prepaymentreturn/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Возврату предоплаты. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Возврату предоплаты
+     */
+    async addPrepaymentReturnFiles(requestParameters: AddPrepaymentReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addPrepaymentReturnFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать доп. поле Возврата предоплаты
@@ -418,6 +599,71 @@ export class PrepaymentReturnsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Возврата предоплаты.
+     * Удалить файл Возврата предоплаты
+     */
+    async deletePrepaymentReturnFileRaw(requestParameters: DeletePrepaymentReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deletePrepaymentReturnFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deletePrepaymentReturnFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/prepaymentreturn/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Возврата предоплаты.
+     * Удалить файл Возврата предоплаты
+     */
+    async deletePrepaymentReturnFile(requestParameters: DeletePrepaymentReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deletePrepaymentReturnFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле Возврата предоплаты
      */
     async deletePrepaymentReturnMetadataAttributeByIdRaw(requestParameters: DeletePrepaymentReturnMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -588,6 +834,72 @@ export class PrepaymentReturnsApi extends runtime.BaseAPI {
      */
     async getPrepaymentReturnById(requestParameters: GetPrepaymentReturnByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PrepaymentReturn> {
         const response = await this.getPrepaymentReturnByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Возврата предоплаты.
+     * Получить файлы Возврата предоплаты
+     */
+    async getPrepaymentReturnFilesRaw(requestParameters: GetPrepaymentReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getPrepaymentReturnFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/prepaymentreturn/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Возврата предоплаты.
+     * Получить файлы Возврата предоплаты
+     */
+    async getPrepaymentReturnFiles(requestParameters: GetPrepaymentReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getPrepaymentReturnFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1219,6 +1531,36 @@ export class PrepaymentReturnsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddPrepaymentReturnFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddPrepaymentReturnFileAcceptEnum = typeof AddPrepaymentReturnFileAcceptEnum[keyof typeof AddPrepaymentReturnFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddPrepaymentReturnFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddPrepaymentReturnFileContentTypeEnum = typeof AddPrepaymentReturnFileContentTypeEnum[keyof typeof AddPrepaymentReturnFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddPrepaymentReturnFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddPrepaymentReturnFilesAcceptEnum = typeof AddPrepaymentReturnFilesAcceptEnum[keyof typeof AddPrepaymentReturnFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddPrepaymentReturnFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddPrepaymentReturnFilesContentTypeEnum = typeof AddPrepaymentReturnFilesContentTypeEnum[keyof typeof AddPrepaymentReturnFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreatePrepaymentReturnMetadataAttributeAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1272,6 +1614,14 @@ export type DeletePrepaymentReturnAcceptEnum = typeof DeletePrepaymentReturnAcce
 /**
  * @export
  */
+export const DeletePrepaymentReturnFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeletePrepaymentReturnFileAcceptEnum = typeof DeletePrepaymentReturnFileAcceptEnum[keyof typeof DeletePrepaymentReturnFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeletePrepaymentReturnMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1303,6 +1653,14 @@ export const GetPrepaymentReturnByIdAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetPrepaymentReturnByIdAcceptEnum = typeof GetPrepaymentReturnByIdAcceptEnum[keyof typeof GetPrepaymentReturnByIdAcceptEnum];
+/**
+ * @export
+ */
+export const GetPrepaymentReturnFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetPrepaymentReturnFilesAcceptEnum = typeof GetPrepaymentReturnFilesAcceptEnum[keyof typeof GetPrepaymentReturnFilesAcceptEnum];
 /**
  * @export
  */

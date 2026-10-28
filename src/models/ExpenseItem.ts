@@ -47,6 +47,12 @@ export interface ExpenseItemOwn {
      */
     readonly accountId?: string;
     /**
+     * Добавлена ли Статья расходов в архив
+     * @type {boolean}
+     * @memberof ExpenseItem
+     */
+    archived?: boolean;
+    /**
      * Код Статьи расходов
      * @type {string}
      * @memberof ExpenseItem
@@ -100,6 +106,7 @@ export function ExpenseItemFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
+        'archived': json['archived'] == null ? undefined : json['archived'],
         'code': json['code'] == null ? undefined : json['code'],
         'description': json['description'] == null ? undefined : json['description'],
         'externalCode': json['externalCode'] == null ? undefined : json['externalCode'],
@@ -119,6 +126,7 @@ export function ExpenseItemToJSONTyped(value?: Omit<ExpenseItem, 'id'|'accountId
     return {
         ...ExpenseItemPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
+        'archived': value['archived'],
         'code': value['code'],
         'description': value['description'],
         'externalCode': value['externalCode'],

@@ -26,6 +26,8 @@ import type {
   DemandPositionList,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   State,
   StateRowResult,
 } from '../models/index.js';
@@ -52,11 +54,31 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     StateFromJSON,
     StateToJSON,
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddDemandFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddDemandFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddDemandFileContentTypeEnum;
+}
+
+export interface AddDemandFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddDemandFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddDemandFilesContentTypeEnum;
+}
 
 export interface CreateDemandRequest {
     demand: Omit<Demand, 'id'|'accountId'|'created'|'deleted'|'updated'|'printed'|'published'|'vatSum'|'sum'|'payedSum'>;
@@ -127,6 +149,13 @@ export interface DeleteDemandBatchRequest {
     contentType?: DeleteDemandBatchContentTypeEnum;
 }
 
+export interface DeleteDemandFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteDemandFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteDemandMetadataAttributeByIdRequest {
     id: string;
     accept?: DeleteDemandMetadataAttributeByIdAcceptEnum;
@@ -163,6 +192,14 @@ export interface GetDemandByIdRequest {
     expand?: string;
     fields?: GetDemandByIdFieldsEnum;
     accept?: GetDemandByIdAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetDemandFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetDemandFilesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -280,6 +317,150 @@ export interface UpdateDemandPositionRequest {
  * 
  */
 export class DemandsApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Отгрузке. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Отгрузке
+     */
+    async addDemandFileRaw(requestParameters: AddDemandFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addDemandFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addDemandFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/demand/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Отгрузке. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Отгрузке
+     */
+    async addDemandFile(requestParameters: AddDemandFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addDemandFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Отгрузке. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Отгрузке
+     */
+    async addDemandFilesRaw(requestParameters: AddDemandFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addDemandFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addDemandFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/demand/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Отгрузке. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Отгрузке
+     */
+    async addDemandFiles(requestParameters: AddDemandFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addDemandFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать Отгрузку
@@ -869,6 +1050,71 @@ export class DemandsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Отгрузки.
+     * Удалить файл Отгрузки
+     */
+    async deleteDemandFileRaw(requestParameters: DeleteDemandFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteDemandFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteDemandFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/demand/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Отгрузки.
+     * Удалить файл Отгрузки
+     */
+    async deleteDemandFile(requestParameters: DeleteDemandFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteDemandFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле Отгрузки
      */
     async deleteDemandMetadataAttributeByIdRaw(requestParameters: DeleteDemandMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1188,6 +1434,72 @@ export class DemandsApi extends runtime.BaseAPI {
      */
     async getDemandById(requestParameters: GetDemandByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Demand> {
         const response = await this.getDemandByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Отгрузки.
+     * Получить файлы Отгрузки
+     */
+    async getDemandFilesRaw(requestParameters: GetDemandFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getDemandFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/demand/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Отгрузки.
+     * Получить файлы Отгрузки
+     */
+    async getDemandFiles(requestParameters: GetDemandFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getDemandFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -2068,6 +2380,36 @@ export class DemandsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddDemandFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddDemandFileAcceptEnum = typeof AddDemandFileAcceptEnum[keyof typeof AddDemandFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddDemandFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddDemandFileContentTypeEnum = typeof AddDemandFileContentTypeEnum[keyof typeof AddDemandFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddDemandFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddDemandFilesAcceptEnum = typeof AddDemandFilesAcceptEnum[keyof typeof AddDemandFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddDemandFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddDemandFilesContentTypeEnum = typeof AddDemandFilesContentTypeEnum[keyof typeof AddDemandFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateDemandAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2203,6 +2545,14 @@ export type DeleteDemandBatchContentTypeEnum = typeof DeleteDemandBatchContentTy
 /**
  * @export
  */
+export const DeleteDemandFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteDemandFileAcceptEnum = typeof DeleteDemandFileAcceptEnum[keyof typeof DeleteDemandFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteDemandMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2278,6 +2628,14 @@ export const GetDemandByIdAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetDemandByIdAcceptEnum = typeof GetDemandByIdAcceptEnum[keyof typeof GetDemandByIdAcceptEnum];
+/**
+ * @export
+ */
+export const GetDemandFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetDemandFilesAcceptEnum = typeof GetDemandFilesAcceptEnum[keyof typeof GetDemandFilesAcceptEnum];
 /**
  * @export
  */

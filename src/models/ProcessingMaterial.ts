@@ -28,12 +28,13 @@ import {
     ProductMarkerToJSONTyped,
 } from './ProductMarker.js';
 
+import * as ProcessingMaterialPolymorphicParent from './EntityWithMeta.js';
 /**
  * Материал техоперации
  * @export
  * @interface ProcessingMaterial
  */
-export interface ProcessingMaterial {
+export interface ProcessingMaterialOwn {
     /**
      * 
      * @type {Meta}
@@ -73,6 +74,7 @@ export interface ProcessingMaterial {
      */
     things?: Array<string>;
 }
+export type ProcessingMaterial = ProcessingMaterialOwn & ProcessingMaterialPolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -91,6 +93,7 @@ export function ProcessingMaterialFromJSONTyped(json: any, ignoreDiscriminator: 
         return json;
     }
     return {
+        ...ProcessingMaterialPolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -109,6 +112,7 @@ export function ProcessingMaterialToJSONTyped(value?: Omit<ProcessingMaterial, '
         return value;
     }
     return {
+        ...ProcessingMaterialPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'assortment': ProductMarkerToJSON(value['assortment']),
         'quantity': value['quantity'],

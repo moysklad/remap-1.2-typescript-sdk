@@ -19,6 +19,8 @@ import type {
   DeleteRowResult,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   State,
   StateRowResult,
   Task,
@@ -35,6 +37,10 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     StateFromJSON,
     StateToJSON,
     StateRowResultFromJSON,
@@ -48,6 +54,40 @@ import {
     TaskNoteListFromJSON,
     TaskNoteListToJSON,
 } from '../models/index.js';
+
+export interface AddTaskFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddTaskFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddTaskFileContentTypeEnum;
+}
+
+export interface AddTaskFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddTaskFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddTaskFilesContentTypeEnum;
+}
+
+export interface AddTaskNoteFileRequest {
+    id: string;
+    noteId: string;
+    fileUpload: FileUpload;
+    accept?: AddTaskNoteFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddTaskNoteFileContentTypeEnum;
+}
+
+export interface AddTaskNoteFilesRequest {
+    id: string;
+    noteId: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddTaskNoteFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddTaskNoteFilesContentTypeEnum;
+}
 
 export interface CreateTaskRequest {
     task: Omit<Task, 'id'|'accountId'|'completed'|'created'|'updated'>;
@@ -101,6 +141,13 @@ export interface DeleteTaskRequest {
     acceptEncoding?: string;
 }
 
+export interface DeleteTaskFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteTaskFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteTaskMetadataStateByIdRequest {
     id: string;
     accept?: DeleteTaskMetadataStateByIdAcceptEnum;
@@ -112,6 +159,14 @@ export interface DeleteTaskNoteRequest {
     id: string;
     noteId: string;
     accept?: DeleteTaskNoteAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface DeleteTaskNoteFileRequest {
+    id: string;
+    noteId: string;
+    fileId: string;
+    accept?: DeleteTaskNoteFileAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -137,6 +192,14 @@ export interface GetTaskByIdRequest {
     acceptEncoding?: string;
 }
 
+export interface GetTaskFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetTaskFilesAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface GetTaskMetadataRequest {
     accept?: GetTaskMetadataAcceptEnum;
     acceptEncoding?: string;
@@ -146,6 +209,15 @@ export interface GetTaskNoteByIdRequest {
     id: string;
     noteId: string;
     accept?: GetTaskNoteByIdAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetTaskNoteFilesRequest {
+    id: string;
+    noteId: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetTaskNoteFilesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -200,6 +272,310 @@ export interface UpdateTaskNoteRequest {
  * 
  */
 export class TasksApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Задаче. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Задаче
+     */
+    async addTaskFileRaw(requestParameters: AddTaskFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addTaskFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addTaskFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/task/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Задаче. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Задаче
+     */
+    async addTaskFile(requestParameters: AddTaskFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addTaskFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Задаче. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Задаче
+     */
+    async addTaskFilesRaw(requestParameters: AddTaskFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addTaskFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addTaskFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/task/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Задаче. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Задаче
+     */
+    async addTaskFiles(requestParameters: AddTaskFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addTaskFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новый Файл к комментарию к Задаче. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к комментарию к Задаче
+     */
+    async addTaskNoteFileRaw(requestParameters: AddTaskNoteFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addTaskNoteFile().'
+            );
+        }
+
+        if (requestParameters['noteId'] == null) {
+            throw new runtime.RequiredError(
+                'noteId',
+                'Required parameter "noteId" was null or undefined when calling addTaskNoteFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addTaskNoteFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/task/{id}/notes/{noteId}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"noteId"}}`, encodeURIComponent(String(requestParameters['noteId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к комментарию к Задаче. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к комментарию к Задаче
+     */
+    async addTaskNoteFile(requestParameters: AddTaskNoteFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addTaskNoteFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к комментарию к Задаче. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к комментарию к Задаче
+     */
+    async addTaskNoteFilesRaw(requestParameters: AddTaskNoteFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addTaskNoteFiles().'
+            );
+        }
+
+        if (requestParameters['noteId'] == null) {
+            throw new runtime.RequiredError(
+                'noteId',
+                'Required parameter "noteId" was null or undefined when calling addTaskNoteFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addTaskNoteFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/task/{id}/notes/{noteId}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"noteId"}}`, encodeURIComponent(String(requestParameters['noteId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к комментарию к Задаче. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к комментарию к Задаче
+     */
+    async addTaskNoteFiles(requestParameters: AddTaskNoteFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addTaskNoteFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создание новой задачи
@@ -665,6 +1041,71 @@ export class TasksApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Задачи.
+     * Удалить файл Задачи
+     */
+    async deleteTaskFileRaw(requestParameters: DeleteTaskFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteTaskFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteTaskFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/task/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Задачи.
+     * Удалить файл Задачи
+     */
+    async deleteTaskFile(requestParameters: DeleteTaskFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteTaskFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удаление типа задачи с указанным id
      * Удалить тип задачи
      */
@@ -788,6 +1229,79 @@ export class TasksApi extends runtime.BaseAPI {
      */
     async deleteTaskNote(requestParameters: DeleteTaskNoteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.deleteTaskNoteRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Удаление Файла комментария к Задаче.
+     * Удалить файл комментария к Задаче
+     */
+    async deleteTaskNoteFileRaw(requestParameters: DeleteTaskNoteFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteTaskNoteFile().'
+            );
+        }
+
+        if (requestParameters['noteId'] == null) {
+            throw new runtime.RequiredError(
+                'noteId',
+                'Required parameter "noteId" was null or undefined when calling deleteTaskNoteFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteTaskNoteFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/task/{id}/notes/{noteId}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"noteId"}}`, encodeURIComponent(String(requestParameters['noteId'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла комментария к Задаче.
+     * Удалить файл комментария к Задаче
+     */
+    async deleteTaskNoteFile(requestParameters: DeleteTaskNoteFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteTaskNoteFileRaw(requestParameters, initOverrides);
     }
 
     /**
@@ -988,6 +1502,72 @@ export class TasksApi extends runtime.BaseAPI {
     }
 
     /**
+     * Запрос на получение списка всех Файлов Задачи.
+     * Получить файлы Задачи
+     */
+    async getTaskFilesRaw(requestParameters: GetTaskFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getTaskFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/task/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Задачи.
+     * Получить файлы Задачи
+     */
+    async getTaskFiles(requestParameters: GetTaskFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getTaskFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Запрос на получение метаданных задач
      * Получить метаданные задач
      */
@@ -1100,6 +1680,80 @@ export class TasksApi extends runtime.BaseAPI {
      */
     async getTaskNoteById(requestParameters: GetTaskNoteByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TaskNote> {
         const response = await this.getTaskNoteByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов комментария к Задаче.
+     * Получить файлы комментария к Задаче
+     */
+    async getTaskNoteFilesRaw(requestParameters: GetTaskNoteFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getTaskNoteFiles().'
+            );
+        }
+
+        if (requestParameters['noteId'] == null) {
+            throw new runtime.RequiredError(
+                'noteId',
+                'Required parameter "noteId" was null or undefined when calling getTaskNoteFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/task/{id}/notes/{noteId}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"noteId"}}`, encodeURIComponent(String(requestParameters['noteId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов комментария к Задаче.
+     * Получить файлы комментария к Задаче
+     */
+    async getTaskNoteFiles(requestParameters: GetTaskNoteFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getTaskNoteFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1484,6 +2138,66 @@ export class TasksApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddTaskFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddTaskFileAcceptEnum = typeof AddTaskFileAcceptEnum[keyof typeof AddTaskFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddTaskFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddTaskFileContentTypeEnum = typeof AddTaskFileContentTypeEnum[keyof typeof AddTaskFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddTaskFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddTaskFilesAcceptEnum = typeof AddTaskFilesAcceptEnum[keyof typeof AddTaskFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddTaskFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddTaskFilesContentTypeEnum = typeof AddTaskFilesContentTypeEnum[keyof typeof AddTaskFilesContentTypeEnum];
+/**
+ * @export
+ */
+export const AddTaskNoteFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddTaskNoteFileAcceptEnum = typeof AddTaskNoteFileAcceptEnum[keyof typeof AddTaskNoteFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddTaskNoteFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddTaskNoteFileContentTypeEnum = typeof AddTaskNoteFileContentTypeEnum[keyof typeof AddTaskNoteFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddTaskNoteFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddTaskNoteFilesAcceptEnum = typeof AddTaskNoteFilesAcceptEnum[keyof typeof AddTaskNoteFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddTaskNoteFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddTaskNoteFilesContentTypeEnum = typeof AddTaskNoteFilesContentTypeEnum[keyof typeof AddTaskNoteFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateTaskAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1582,6 +2296,14 @@ export type DeleteTaskAcceptEnum = typeof DeleteTaskAcceptEnum[keyof typeof Dele
 /**
  * @export
  */
+export const DeleteTaskFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteTaskFileAcceptEnum = typeof DeleteTaskFileAcceptEnum[keyof typeof DeleteTaskFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteTaskMetadataStateByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1602,6 +2324,14 @@ export const DeleteTaskNoteAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type DeleteTaskNoteAcceptEnum = typeof DeleteTaskNoteAcceptEnum[keyof typeof DeleteTaskNoteAcceptEnum];
+/**
+ * @export
+ */
+export const DeleteTaskNoteFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteTaskNoteFileAcceptEnum = typeof DeleteTaskNoteFileAcceptEnum[keyof typeof DeleteTaskNoteFileAcceptEnum];
 /**
  * @export
  */
@@ -1643,6 +2373,14 @@ export type GetTaskByIdAcceptEnum = typeof GetTaskByIdAcceptEnum[keyof typeof Ge
 /**
  * @export
  */
+export const GetTaskFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetTaskFilesAcceptEnum = typeof GetTaskFilesAcceptEnum[keyof typeof GetTaskFilesAcceptEnum];
+/**
+ * @export
+ */
 export const GetTaskMetadataAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1656,6 +2394,14 @@ export const GetTaskNoteByIdAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetTaskNoteByIdAcceptEnum = typeof GetTaskNoteByIdAcceptEnum[keyof typeof GetTaskNoteByIdAcceptEnum];
+/**
+ * @export
+ */
+export const GetTaskNoteFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetTaskNoteFilesAcceptEnum = typeof GetTaskNoteFilesAcceptEnum[keyof typeof GetTaskNoteFilesAcceptEnum];
 /**
  * @export
  */

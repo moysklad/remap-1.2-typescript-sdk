@@ -22,6 +22,8 @@ import type {
   DeleteRowResult,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   Loss,
   LossList,
   LossPosition,
@@ -44,6 +46,10 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     LossFromJSON,
     LossToJSON,
     LossListFromJSON,
@@ -57,6 +63,22 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddLossFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddLossFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddLossFileContentTypeEnum;
+}
+
+export interface AddLossFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddLossFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddLossFilesContentTypeEnum;
+}
 
 export interface CreateLossRequest {
     loss: Omit<Loss, 'id'|'accountId'|'created'|'deleted'|'expenseItem'|'printed'|'published'|'sum'|'updated'>;
@@ -126,6 +148,13 @@ export interface DeleteLossBatchRequest {
     contentType?: DeleteLossBatchContentTypeEnum;
 }
 
+export interface DeleteLossFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteLossFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteLossMetadataAttributeByIdRequest {
     id: string;
     accept?: DeleteLossMetadataAttributeByIdAcceptEnum;
@@ -159,6 +188,14 @@ export interface GetLossByIdRequest {
     expand?: string;
     fields?: GetLossByIdFieldsEnum;
     accept?: GetLossByIdAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetLossFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetLossFilesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -269,6 +306,150 @@ export interface UpdateLossPositionRequest {
  * 
  */
 export class LossesApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Списанию. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Списанию
+     */
+    async addLossFileRaw(requestParameters: AddLossFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addLossFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addLossFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/loss/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Списанию. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Списанию
+     */
+    async addLossFile(requestParameters: AddLossFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addLossFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Списанию. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Списанию
+     */
+    async addLossFilesRaw(requestParameters: AddLossFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addLossFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addLossFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/loss/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Списанию. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Списанию
+     */
+    async addLossFiles(requestParameters: AddLossFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addLossFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать Списание
@@ -854,6 +1035,71 @@ export class LossesApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Списания.
+     * Удалить файл Списания
+     */
+    async deleteLossFileRaw(requestParameters: DeleteLossFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteLossFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteLossFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/loss/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Списания.
+     * Удалить файл Списания
+     */
+    async deleteLossFile(requestParameters: DeleteLossFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteLossFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле Списания
      */
     async deleteLossMetadataAttributeByIdRaw(requestParameters: DeleteLossMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1161,6 +1407,72 @@ export class LossesApi extends runtime.BaseAPI {
      */
     async getLossById(requestParameters: GetLossByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Loss> {
         const response = await this.getLossByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Списания.
+     * Получить файлы Списания
+     */
+    async getLossFilesRaw(requestParameters: GetLossFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getLossFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/loss/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Списания.
+     * Получить файлы Списания
+     */
+    async getLossFiles(requestParameters: GetLossFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getLossFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -2013,6 +2325,36 @@ export class LossesApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddLossFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddLossFileAcceptEnum = typeof AddLossFileAcceptEnum[keyof typeof AddLossFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddLossFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddLossFileContentTypeEnum = typeof AddLossFileContentTypeEnum[keyof typeof AddLossFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddLossFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddLossFilesAcceptEnum = typeof AddLossFilesAcceptEnum[keyof typeof AddLossFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddLossFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddLossFilesContentTypeEnum = typeof AddLossFilesContentTypeEnum[keyof typeof AddLossFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateLossAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2141,6 +2483,14 @@ export type DeleteLossBatchContentTypeEnum = typeof DeleteLossBatchContentTypeEn
 /**
  * @export
  */
+export const DeleteLossFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteLossFileAcceptEnum = typeof DeleteLossFileAcceptEnum[keyof typeof DeleteLossFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteLossMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2195,6 +2545,14 @@ export const GetLossByIdAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetLossByIdAcceptEnum = typeof GetLossByIdAcceptEnum[keyof typeof GetLossByIdAcceptEnum];
+/**
+ * @export
+ */
+export const GetLossFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetLossFilesAcceptEnum = typeof GetLossFilesAcceptEnum[keyof typeof GetLossFilesAcceptEnum];
 /**
  * @export
  */

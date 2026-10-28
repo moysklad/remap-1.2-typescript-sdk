@@ -19,8 +19,13 @@ import type {
   Bundle,
   BundleComponent,
   BundleList,
+  DeleteProductImagesRequestInner,
   DeleteRowResult,
   Errors,
+  FileUpload,
+  GetProductImages200Response,
+  GetTaskFiles200Response,
+  Image,
 } from '../models/index.js';
 import {
     BatchResponseEntityFromJSON,
@@ -31,11 +36,53 @@ import {
     BundleComponentToJSON,
     BundleListFromJSON,
     BundleListToJSON,
+    DeleteProductImagesRequestInnerFromJSON,
+    DeleteProductImagesRequestInnerToJSON,
     DeleteRowResultFromJSON,
     DeleteRowResultToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetProductImages200ResponseFromJSON,
+    GetProductImages200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
+    ImageFromJSON,
+    ImageToJSON,
 } from '../models/index.js';
+
+export interface AddBundleFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddBundleFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddBundleFileContentTypeEnum;
+}
+
+export interface AddBundleFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddBundleFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddBundleFilesContentTypeEnum;
+}
+
+export interface AddBundleImageRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddBundleImageAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddBundleImageContentTypeEnum;
+}
+
+export interface AddBundleImagesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddBundleImagesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddBundleImagesContentTypeEnum;
+}
 
 export interface CreateBundleRequest {
     bundle: Omit<Bundle, 'id'|'accountId'|'updated'|'pathName'|'effectiveVat'|'effectiveVatEnabled'>;
@@ -92,6 +139,28 @@ export interface DeleteBundleComponentsBatchRequest {
     contentType?: DeleteBundleComponentsBatchContentTypeEnum;
 }
 
+export interface DeleteBundleFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteBundleFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface DeleteBundleImageRequest {
+    id: string;
+    imageId: string;
+    accept?: DeleteBundleImageAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface DeleteBundleImagesRequest {
+    id: string;
+    deleteProductImagesRequestInner: Array<DeleteProductImagesRequestInner>;
+    accept?: DeleteBundleImagesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: DeleteBundleImagesContentTypeEnum;
+}
+
 export interface DeleteBundlesBatchRequest {
     bundle: Array<Bundle>;
     accept?: DeleteBundlesBatchAcceptEnum;
@@ -123,6 +192,23 @@ export interface GetBundleComponentsRequest {
     expand?: string;
     order?: string;
     accept?: GetBundleComponentsAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetBundleFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetBundleFilesAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetBundleImagesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    fields?: GetBundleImagesFieldsEnum;
+    accept?: GetBundleImagesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -160,6 +246,294 @@ export interface UpdateBundleComponentRequest {
  * 
  */
 export class BundlesApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Комплекту. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Комплекту
+     */
+    async addBundleFileRaw(requestParameters: AddBundleFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addBundleFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addBundleFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/bundle/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Комплекту. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Комплекту
+     */
+    async addBundleFile(requestParameters: AddBundleFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addBundleFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Комплекту. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Комплекту
+     */
+    async addBundleFilesRaw(requestParameters: AddBundleFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addBundleFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addBundleFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/bundle/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Комплекту. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Комплекту
+     */
+    async addBundleFiles(requestParameters: AddBundleFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addBundleFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новое Изображение к Комплекту. В поле `content` нужно указать изображение, закодированное в Base64, в поле `filename` — имя файла с расширением. У Комплекта может быть не более 10 Изображений. 
+     * Добавить изображение к Комплекту
+     */
+    async addBundleImageRaw(requestParameters: AddBundleImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Image>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addBundleImage().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addBundleImage().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/bundle/{id}/images`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ImageFromJSON));
+    }
+
+    /**
+     * Добавить новое Изображение к Комплекту. В поле `content` нужно указать изображение, закодированное в Base64, в поле `filename` — имя файла с расширением. У Комплекта может быть не более 10 Изображений. 
+     * Добавить изображение к Комплекту
+     */
+    async addBundleImage(requestParameters: AddBundleImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Image>> {
+        const response = await this.addBundleImageRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Установить список Изображений Комплекта. В теле запроса нужно передать массив Изображений, которые должны быть у Комплекта. Чтобы оставить существующие Изображения, передайте их метаданные. Для новых Изображений в поле `content` нужно указать изображение, закодированное в Base64, в поле `filename` — имя файла с расширением. У Комплекта может быть не более 10 Изображений. 
+     * Изменить список изображений Комплекта
+     */
+    async addBundleImagesRaw(requestParameters: AddBundleImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Image>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addBundleImages().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addBundleImages().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/bundle/{id}/images/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ImageFromJSON));
+    }
+
+    /**
+     * Установить список Изображений Комплекта. В теле запроса нужно передать массив Изображений, которые должны быть у Комплекта. Чтобы оставить существующие Изображения, передайте их метаданные. Для новых Изображений в поле `content` нужно указать изображение, закодированное в Base64, в поле `filename` — имя файла с расширением. У Комплекта может быть не более 10 Изображений. 
+     * Изменить список изображений Комплекта
+     */
+    async addBundleImages(requestParameters: AddBundleImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Image>> {
+        const response = await this.addBundleImagesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать Комплект
@@ -629,6 +1003,207 @@ export class BundlesApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Комплекта.
+     * Удалить файл Комплекта
+     */
+    async deleteBundleFileRaw(requestParameters: DeleteBundleFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteBundleFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteBundleFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/bundle/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Комплекта.
+     * Удалить файл Комплекта
+     */
+    async deleteBundleFile(requestParameters: DeleteBundleFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteBundleFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Удаление Изображения Комплекта.
+     * Удалить изображение Комплекта
+     */
+    async deleteBundleImageRaw(requestParameters: DeleteBundleImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteBundleImage().'
+            );
+        }
+
+        if (requestParameters['imageId'] == null) {
+            throw new runtime.RequiredError(
+                'imageId',
+                'Required parameter "imageId" was null or undefined when calling deleteBundleImage().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/bundle/{id}/images/{imageId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"imageId"}}`, encodeURIComponent(String(requestParameters['imageId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Изображения Комплекта.
+     * Удалить изображение Комплекта
+     */
+    async deleteBundleImage(requestParameters: DeleteBundleImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteBundleImageRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Массовое удаление Изображений Комплекта.
+     * Массовое удаление изображений Комплекта
+     */
+    async deleteBundleImagesRaw(requestParameters: DeleteBundleImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteBundleImages().'
+            );
+        }
+
+        if (requestParameters['deleteProductImagesRequestInner'] == null) {
+            throw new runtime.RequiredError(
+                'deleteProductImagesRequestInner',
+                'Required parameter "deleteProductImagesRequestInner" was null or undefined when calling deleteBundleImages().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/bundle/{id}/images/delete`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['deleteProductImagesRequestInner']!.map(DeleteProductImagesRequestInnerToJSON),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Массовое удаление Изображений Комплекта.
+     * Массовое удаление изображений Комплекта
+     */
+    async deleteBundleImages(requestParameters: DeleteBundleImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteBundleImagesRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Массовое удаление Комплектов
      */
     async deleteBundlesBatchRaw(requestParameters: DeleteBundlesBatchRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<DeleteRowResult>>> {
@@ -899,6 +1474,142 @@ export class BundlesApi extends runtime.BaseAPI {
     }
 
     /**
+     * Запрос на получение списка всех Файлов Комплекта.
+     * Получить файлы Комплекта
+     */
+    async getBundleFilesRaw(requestParameters: GetBundleFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getBundleFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/bundle/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Комплекта.
+     * Получить файлы Комплекта
+     */
+    async getBundleFiles(requestParameters: GetBundleFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getBundleFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение всех Изображений Комплекта.
+     * Получить изображения Комплекта
+     */
+    async getBundleImagesRaw(requestParameters: GetBundleImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductImages200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getBundleImages().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        if (requestParameters['fields'] != null) {
+            queryParameters['fields'] = requestParameters['fields'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/bundle/{id}/images`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductImages200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение всех Изображений Комплекта.
+     * Получить изображения Комплекта
+     */
+    async getBundleImages(requestParameters: GetBundleImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductImages200Response> {
+        const response = await this.getBundleImagesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Получить список комплектов
      */
     async getBundlesRaw(requestParameters: GetBundlesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<BundleList>> {
@@ -1131,6 +1842,66 @@ export class BundlesApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddBundleFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddBundleFileAcceptEnum = typeof AddBundleFileAcceptEnum[keyof typeof AddBundleFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddBundleFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddBundleFileContentTypeEnum = typeof AddBundleFileContentTypeEnum[keyof typeof AddBundleFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddBundleFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddBundleFilesAcceptEnum = typeof AddBundleFilesAcceptEnum[keyof typeof AddBundleFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddBundleFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddBundleFilesContentTypeEnum = typeof AddBundleFilesContentTypeEnum[keyof typeof AddBundleFilesContentTypeEnum];
+/**
+ * @export
+ */
+export const AddBundleImageAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddBundleImageAcceptEnum = typeof AddBundleImageAcceptEnum[keyof typeof AddBundleImageAcceptEnum];
+/**
+ * @export
+ */
+export const AddBundleImageContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddBundleImageContentTypeEnum = typeof AddBundleImageContentTypeEnum[keyof typeof AddBundleImageContentTypeEnum];
+/**
+ * @export
+ */
+export const AddBundleImagesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddBundleImagesAcceptEnum = typeof AddBundleImagesAcceptEnum[keyof typeof AddBundleImagesAcceptEnum];
+/**
+ * @export
+ */
+export const AddBundleImagesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddBundleImagesContentTypeEnum = typeof AddBundleImagesContentTypeEnum[keyof typeof AddBundleImagesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateBundleAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1222,6 +1993,37 @@ export type DeleteBundleComponentsBatchContentTypeEnum = typeof DeleteBundleComp
 /**
  * @export
  */
+export const DeleteBundleFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteBundleFileAcceptEnum = typeof DeleteBundleFileAcceptEnum[keyof typeof DeleteBundleFileAcceptEnum];
+/**
+ * @export
+ */
+export const DeleteBundleImageAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteBundleImageAcceptEnum = typeof DeleteBundleImageAcceptEnum[keyof typeof DeleteBundleImageAcceptEnum];
+/**
+ * @export
+ */
+export const DeleteBundleImagesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteBundleImagesAcceptEnum = typeof DeleteBundleImagesAcceptEnum[keyof typeof DeleteBundleImagesAcceptEnum];
+/**
+ * @export
+ */
+export const DeleteBundleImagesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type DeleteBundleImagesContentTypeEnum = typeof DeleteBundleImagesContentTypeEnum[keyof typeof DeleteBundleImagesContentTypeEnum];
+/**
+ * @export
+ */
 export const DeleteBundlesBatchAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1258,6 +2060,32 @@ export const GetBundleComponentsAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetBundleComponentsAcceptEnum = typeof GetBundleComponentsAcceptEnum[keyof typeof GetBundleComponentsAcceptEnum];
+/**
+ * @export
+ */
+export const GetBundleFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetBundleFilesAcceptEnum = typeof GetBundleFilesAcceptEnum[keyof typeof GetBundleFilesAcceptEnum];
+/**
+ * @export
+ */
+export const GetBundleImagesFieldsEnum = {
+    MinimumStock: 'minimumStock',
+    DownloadPermanentHref: 'downloadPermanentHref',
+    Stock: 'stock',
+    Declaration: 'declaration'
+} as const;
+export type GetBundleImagesFieldsEnum = typeof GetBundleImagesFieldsEnum[keyof typeof GetBundleImagesFieldsEnum];
+/**
+ * @export
+ */
+export const GetBundleImagesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetBundleImagesAcceptEnum = typeof GetBundleImagesAcceptEnum[keyof typeof GetBundleImagesAcceptEnum];
 /**
  * @export
  */

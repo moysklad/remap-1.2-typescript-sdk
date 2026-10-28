@@ -22,7 +22,7 @@ import type {
   DocumentMetadata,
   Errors,
   FileUpload,
-  GetProductFiles200Response,
+  GetTaskFiles200Response,
   Payroll,
   PayrollList,
   PayrollPosition,
@@ -45,8 +45,8 @@ import {
     ErrorsToJSON,
     FileUploadFromJSON,
     FileUploadToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     PayrollFromJSON,
     PayrollToJSON,
     PayrollListFromJSON,
@@ -60,6 +60,14 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddPayrollFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddPayrollFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddPayrollFileContentTypeEnum;
+}
 
 export interface AddPayrollFilesRequest {
     id: string;
@@ -301,6 +309,78 @@ export interface UpdatePayrollPositionRequest {
 export class PayrollsApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Начислению зарплаты. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Начислению зарплаты
+     */
+    async addPayrollFileRaw(requestParameters: AddPayrollFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addPayrollFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addPayrollFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/payroll/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Начислению зарплаты. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Начислению зарплаты
+     */
+    async addPayrollFile(requestParameters: AddPayrollFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addPayrollFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Начислению зарплаты. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к Начислению зарплаты
      */
@@ -349,7 +429,7 @@ export class PayrollsApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/payroll/{id}/files`;
+        let urlPath = `/entity/payroll/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -1407,7 +1487,7 @@ export class PayrollsApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данного Начисления зарплаты.
      * Получить файлы Начисления зарплаты
      */
-    async getPayrollFilesRaw(requestParameters: GetPayrollFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getPayrollFilesRaw(requestParameters: GetPayrollFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1457,14 +1537,14 @@ export class PayrollsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данного Начисления зарплаты.
      * Получить файлы Начисления зарплаты
      */
-    async getPayrollFiles(requestParameters: GetPayrollFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getPayrollFiles(requestParameters: GetPayrollFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getPayrollFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2322,6 +2402,21 @@ export class PayrollsApi extends runtime.BaseAPI {
 
 }
 
+/**
+ * @export
+ */
+export const AddPayrollFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddPayrollFileAcceptEnum = typeof AddPayrollFileAcceptEnum[keyof typeof AddPayrollFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddPayrollFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddPayrollFileContentTypeEnum = typeof AddPayrollFileContentTypeEnum[keyof typeof AddPayrollFileContentTypeEnum];
 /**
  * @export
  */

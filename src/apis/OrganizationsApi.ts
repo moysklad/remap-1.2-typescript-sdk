@@ -57,6 +57,22 @@ export interface CreateOrganizationRequest {
     contentType?: CreateOrganizationContentTypeEnum;
 }
 
+export interface CreateOrganizationAccountRequest {
+    id: string;
+    account: Omit<Account, 'id'|'accountId'|'updated'>;
+    accept?: CreateOrganizationAccountAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateOrganizationAccountContentTypeEnum;
+}
+
+export interface CreateOrganizationAccountsRequest {
+    id: string;
+    account: Array<Account>;
+    accept?: CreateOrganizationAccountsAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateOrganizationAccountsContentTypeEnum;
+}
+
 export interface CreateOrganizationMetadataAttributeRequest {
     attributeMetaInfo: AttributeMetaInfo;
     accept?: CreateOrganizationMetadataAttributeAcceptEnum;
@@ -178,14 +194,6 @@ export interface UpdateOrganizationAccountRequest {
     contentType?: UpdateOrganizationAccountContentTypeEnum;
 }
 
-export interface UpdateOrganizationAccountsRequest {
-    id: string;
-    account: Omit<Account, 'id'|'accountId'|'updated'>;
-    accept?: UpdateOrganizationAccountsAcceptEnum;
-    acceptEncoding?: string;
-    contentType?: UpdateOrganizationAccountsContentTypeEnum;
-}
-
 export interface UpdateOrganizationMetadataAttributeByIdRequest {
     id: string;
     attributeMetaInfo: AttributeMetaInfo;
@@ -264,6 +272,150 @@ export class OrganizationsApi extends runtime.BaseAPI {
      */
     async createOrganization(requestParameters: CreateOrganizationRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Organization> {
         const response = await this.createOrganizationRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Создание нового счёта у данного юрлица
+     * Создать счёт юрлица
+     */
+    async createOrganizationAccountRaw(requestParameters: CreateOrganizationAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Account>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createOrganizationAccount().'
+            );
+        }
+
+        if (requestParameters['account'] == null) {
+            throw new runtime.RequiredError(
+                'account',
+                'Required parameter "account" was null or undefined when calling createOrganizationAccount().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/organization/{id}/accounts`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: AccountToJSON(requestParameters['account']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(AccountFromJSON));
+    }
+
+    /**
+     * Создание нового счёта у данного юрлица
+     * Создать счёт юрлица
+     */
+    async createOrganizationAccount(requestParameters: CreateOrganizationAccountRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Account>> {
+        const response = await this.createOrganizationAccountRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * В теле запроса передается массив счетов. Для создания счета требуется accountNumber, для обновления — метаданные (meta). Валюту существующего счета изменить нельзя.
+     * Массовое создание и обновление счетов юрлица
+     */
+    async createOrganizationAccountsRaw(requestParameters: CreateOrganizationAccountsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BatchResponseEntity>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createOrganizationAccounts().'
+            );
+        }
+
+        if (requestParameters['account'] == null) {
+            throw new runtime.RequiredError(
+                'account',
+                'Required parameter "account" was null or undefined when calling createOrganizationAccounts().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/organization/{id}/accounts/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['account']!.map(AccountToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
+    }
+
+    /**
+     * В теле запроса передается массив счетов. Для создания счета требуется accountNumber, для обновления — метаданные (meta). Валюту существующего счета изменить нельзя.
+     * Массовое создание и обновление счетов юрлица
+     */
+    async createOrganizationAccounts(requestParameters: CreateOrganizationAccountsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BatchResponseEntity>> {
+        const response = await this.createOrganizationAccountsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1315,78 +1467,6 @@ export class OrganizationsApi extends runtime.BaseAPI {
     }
 
     /**
-     * Создание нового счёта у данного юрлица
-     * Изменить счета юрлица
-     */
-    async updateOrganizationAccountsRaw(requestParameters: UpdateOrganizationAccountsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Account>>> {
-        if (requestParameters['id'] == null) {
-            throw new runtime.RequiredError(
-                'id',
-                'Required parameter "id" was null or undefined when calling updateOrganizationAccounts().'
-            );
-        }
-
-        if (requestParameters['account'] == null) {
-            throw new runtime.RequiredError(
-                'account',
-                'Required parameter "account" was null or undefined when calling updateOrganizationAccounts().'
-            );
-        }
-
-        const queryParameters: any = {};
-
-        const headerParameters: runtime.HTTPHeaders = {};
-
-        headerParameters['Content-Type'] = 'application/json';
-
-        if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
-        }
-
-        if (requestParameters['acceptEncoding'] != null) {
-            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
-        }
-
-        if (requestParameters['contentType'] != null) {
-            headerParameters['Content-Type'] = String(requestParameters['contentType']);
-        }
-
-        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
-            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
-        }
-        if (this.configuration && this.configuration.accessToken) {
-            const token = this.configuration.accessToken;
-            const tokenString = await token("bearerAuth", []);
-
-            if (tokenString) {
-                headerParameters["Authorization"] = `Bearer ${tokenString}`;
-            }
-        }
-
-        let urlPath = `/entity/organization/{id}/accounts`;
-        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
-
-        const response = await this.request({
-            path: urlPath,
-            method: 'POST',
-            headers: headerParameters,
-            query: queryParameters,
-            body: AccountToJSON(requestParameters['account']),
-        }, initOverrides);
-
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(AccountFromJSON));
-    }
-
-    /**
-     * Создание нового счёта у данного юрлица
-     * Изменить счета юрлица
-     */
-    async updateOrganizationAccounts(requestParameters: UpdateOrganizationAccountsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Account>> {
-        const response = await this.updateOrganizationAccountsRaw(requestParameters, initOverrides);
-        return await response.value();
-    }
-
-    /**
      * Обновить отдельное доп. поле юрлица
      */
     async updateOrganizationMetadataAttributeByIdRaw(requestParameters: UpdateOrganizationMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AttributeMetaInfo>> {
@@ -1473,6 +1553,36 @@ export const CreateOrganizationContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type CreateOrganizationContentTypeEnum = typeof CreateOrganizationContentTypeEnum[keyof typeof CreateOrganizationContentTypeEnum];
+/**
+ * @export
+ */
+export const CreateOrganizationAccountAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateOrganizationAccountAcceptEnum = typeof CreateOrganizationAccountAcceptEnum[keyof typeof CreateOrganizationAccountAcceptEnum];
+/**
+ * @export
+ */
+export const CreateOrganizationAccountContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateOrganizationAccountContentTypeEnum = typeof CreateOrganizationAccountContentTypeEnum[keyof typeof CreateOrganizationAccountContentTypeEnum];
+/**
+ * @export
+ */
+export const CreateOrganizationAccountsAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateOrganizationAccountsAcceptEnum = typeof CreateOrganizationAccountsAcceptEnum[keyof typeof CreateOrganizationAccountsAcceptEnum];
+/**
+ * @export
+ */
+export const CreateOrganizationAccountsContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateOrganizationAccountsContentTypeEnum = typeof CreateOrganizationAccountsContentTypeEnum[keyof typeof CreateOrganizationAccountsContentTypeEnum];
 /**
  * @export
  */
@@ -1643,21 +1753,6 @@ export const UpdateOrganizationAccountContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type UpdateOrganizationAccountContentTypeEnum = typeof UpdateOrganizationAccountContentTypeEnum[keyof typeof UpdateOrganizationAccountContentTypeEnum];
-/**
- * @export
- */
-export const UpdateOrganizationAccountsAcceptEnum = {
-    ApplicationJson: 'application/json',
-    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
-} as const;
-export type UpdateOrganizationAccountsAcceptEnum = typeof UpdateOrganizationAccountsAcceptEnum[keyof typeof UpdateOrganizationAccountsAcceptEnum];
-/**
- * @export
- */
-export const UpdateOrganizationAccountsContentTypeEnum = {
-    ApplicationJson: 'application/json'
-} as const;
-export type UpdateOrganizationAccountsContentTypeEnum = typeof UpdateOrganizationAccountsContentTypeEnum[keyof typeof UpdateOrganizationAccountsContentTypeEnum];
 /**
  * @export
  */

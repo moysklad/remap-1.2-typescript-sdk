@@ -25,7 +25,7 @@ import type {
   EventNote,
   EventNoteList,
   FileUpload,
-  GetProductFiles200Response,
+  GetTaskFiles200Response,
   InvoiceIn,
   InvoiceInList,
   InvoiceInPosition,
@@ -54,8 +54,8 @@ import {
     EventNoteListToJSON,
     FileUploadFromJSON,
     FileUploadToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     InvoiceInFromJSON,
     InvoiceInToJSON,
     InvoiceInListFromJSON,
@@ -69,6 +69,14 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddInvoiceInFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddInvoiceInFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddInvoiceInFileContentTypeEnum;
+}
 
 export interface AddInvoiceInFilesRequest {
     id: string;
@@ -379,6 +387,78 @@ export interface UpdateInvoiceInPositionRequest {
 export class InvoiceInsApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Счету поставщику. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Счету поставщику
+     */
+    async addInvoiceInFileRaw(requestParameters: AddInvoiceInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addInvoiceInFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addInvoiceInFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/invoicein/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Счету поставщику. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Счету поставщику
+     */
+    async addInvoiceInFile(requestParameters: AddInvoiceInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addInvoiceInFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Счету поставщику. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к Счету поставщику
      */
@@ -427,7 +507,7 @@ export class InvoiceInsApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/invoicein/{id}/files`;
+        let urlPath = `/entity/invoicein/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -1779,7 +1859,7 @@ export class InvoiceInsApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данного Счета поставщику.
      * Получить файлы Счета поставщику
      */
-    async getInvoiceInFilesRaw(requestParameters: GetInvoiceInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getInvoiceInFilesRaw(requestParameters: GetInvoiceInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1829,14 +1909,14 @@ export class InvoiceInsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данного Счета поставщику.
      * Получить файлы Счета поставщику
      */
-    async getInvoiceInFiles(requestParameters: GetInvoiceInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getInvoiceInFiles(requestParameters: GetInvoiceInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getInvoiceInFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2927,6 +3007,21 @@ export class InvoiceInsApi extends runtime.BaseAPI {
 
 }
 
+/**
+ * @export
+ */
+export const AddInvoiceInFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddInvoiceInFileAcceptEnum = typeof AddInvoiceInFileAcceptEnum[keyof typeof AddInvoiceInFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddInvoiceInFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddInvoiceInFileContentTypeEnum = typeof AddInvoiceInFileContentTypeEnum[keyof typeof AddInvoiceInFileContentTypeEnum];
 /**
  * @export
  */

@@ -22,7 +22,7 @@ import type {
   DocumentMetadata,
   Errors,
   FileUpload,
-  GetProductFiles200Response,
+  GetTaskFiles200Response,
   Move,
   MoveList,
   MovePosition,
@@ -45,8 +45,8 @@ import {
     ErrorsToJSON,
     FileUploadFromJSON,
     FileUploadToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     MoveFromJSON,
     MoveToJSON,
     MoveListFromJSON,
@@ -60,6 +60,14 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddMoveFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddMoveFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddMoveFileContentTypeEnum;
+}
 
 export interface AddMoveFilesRequest {
     id: string;
@@ -309,6 +317,78 @@ export interface UpdateMovePositionRequest {
 export class MovesApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Перемещению. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к перемещению
+     */
+    async addMoveFileRaw(requestParameters: AddMoveFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addMoveFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addMoveFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/move/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Перемещению. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к перемещению
+     */
+    async addMoveFile(requestParameters: AddMoveFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addMoveFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Перемещению. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к перемещению
      */
@@ -357,7 +437,7 @@ export class MovesApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/move/{id}/files`;
+        let urlPath = `/entity/move/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -1359,7 +1439,7 @@ export class MovesApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данного Перемещения.
      * Получить файлы перемещения
      */
-    async getMoveFilesRaw(requestParameters: GetMoveFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getMoveFilesRaw(requestParameters: GetMoveFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1409,14 +1489,14 @@ export class MovesApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данного Перемещения.
      * Получить файлы перемещения
      */
-    async getMoveFiles(requestParameters: GetMoveFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getMoveFiles(requestParameters: GetMoveFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getMoveFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2299,6 +2379,21 @@ export class MovesApi extends runtime.BaseAPI {
 
 }
 
+/**
+ * @export
+ */
+export const AddMoveFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddMoveFileAcceptEnum = typeof AddMoveFileAcceptEnum[keyof typeof AddMoveFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddMoveFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddMoveFileContentTypeEnum = typeof AddMoveFileContentTypeEnum[keyof typeof AddMoveFileContentTypeEnum];
 /**
  * @export
  */

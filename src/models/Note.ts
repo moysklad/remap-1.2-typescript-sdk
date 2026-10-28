@@ -42,12 +42,13 @@ import {
     ApplicationToJSONTyped,
 } from './Application.js';
 
+import * as NotePolymorphicParent from './EntityWithMeta.js';
 /**
  * Событие Контрагента
  * @export
  * @interface Note
  */
-export interface Note {
+export interface NoteOwn {
     /**
      * 
      * @type {Meta}
@@ -97,6 +98,7 @@ export interface Note {
      */
     description?: string;
 }
+export type Note = NoteOwn & NotePolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -115,6 +117,7 @@ export function NoteFromJSONTyped(json: any, ignoreDiscriminator: boolean): Note
         return json;
     }
     return {
+        ...NotePolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -135,6 +138,7 @@ export function NoteToJSONTyped(value?: Omit<Note, 'id'|'accountId'|'agent'|'cre
         return value;
     }
     return {
+        ...NotePolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'author': EmployeeToJSON(value['author']),
         'authorApplication': ApplicationToJSON(value['authorApplication']),

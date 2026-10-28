@@ -28,12 +28,13 @@ import {
     CurrencyToJSONTyped,
 } from './Currency.js';
 
+import * as AccountPolymorphicParent from './EntityWithMeta.js';
 /**
  * Счета контрагентов/юрлиц
  * @export
  * @interface Account
  */
-export interface Account {
+export interface AccountOwn {
     /**
      * 
      * @type {Meta}
@@ -101,6 +102,7 @@ export interface Account {
      */
     currency?: Currency | null;
 }
+export type Account = AccountOwn & AccountPolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -119,6 +121,7 @@ export function AccountFromJSONTyped(json: any, ignoreDiscriminator: boolean): A
         return json;
     }
     return {
+        ...AccountPolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -142,6 +145,7 @@ export function AccountToJSONTyped(value?: Omit<Account, 'id'|'accountId'|'updat
         return value;
     }
     return {
+        ...AccountPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'isDefault': value['isDefault'],
         'accountNumber': value['accountNumber'],

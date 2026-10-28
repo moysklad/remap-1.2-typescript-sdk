@@ -29,7 +29,7 @@ import type {
   GetCounterpartyAccounts200Response,
   GetCounterpartyContactPersons200Response,
   GetCounterpartyNotes200Response,
-  GetProductFiles200Response,
+  GetTaskFiles200Response,
   Note,
   State,
 } from '../models/index.js';
@@ -62,13 +62,21 @@ import {
     GetCounterpartyContactPersons200ResponseToJSON,
     GetCounterpartyNotes200ResponseFromJSON,
     GetCounterpartyNotes200ResponseToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     NoteFromJSON,
     NoteToJSON,
     StateFromJSON,
     StateToJSON,
 } from '../models/index.js';
+
+export interface AddCounterpartyFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddCounterpartyFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddCounterpartyFileContentTypeEnum;
+}
 
 export interface AddCounterpartyFilesRequest {
     id: string;
@@ -102,12 +110,28 @@ export interface CreateCounterpartyAccountRequest {
     contentType?: CreateCounterpartyAccountContentTypeEnum;
 }
 
+export interface CreateCounterpartyAccountsRequest {
+    id: string;
+    account: Array<Account>;
+    accept?: CreateCounterpartyAccountsAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateCounterpartyAccountsContentTypeEnum;
+}
+
 export interface CreateCounterpartyContactPersonRequest {
     id: string;
     contactPerson: Omit<ContactPerson, 'id'|'accountId'|'updated'>;
     accept?: CreateCounterpartyContactPersonAcceptEnum;
     acceptEncoding?: string;
     contentType?: CreateCounterpartyContactPersonContentTypeEnum;
+}
+
+export interface CreateCounterpartyContactPersonsRequest {
+    id: string;
+    contactPerson: Array<ContactPerson>;
+    accept?: CreateCounterpartyContactPersonsAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateCounterpartyContactPersonsContentTypeEnum;
 }
 
 export interface CreateCounterpartyMetadataAttributeRequest {
@@ -130,6 +154,14 @@ export interface CreateCounterpartyNoteRequest {
     accept?: CreateCounterpartyNoteAcceptEnum;
     acceptEncoding?: string;
     contentType?: CreateCounterpartyNoteContentTypeEnum;
+}
+
+export interface CreateCounterpartyNotesRequest {
+    id: string;
+    note: Array<Note>;
+    accept?: CreateCounterpartyNotesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateCounterpartyNotesContentTypeEnum;
 }
 
 export interface DeleteCounterpartiesBatchRequest {
@@ -339,6 +371,78 @@ export interface UpdateCounterpartyNoteRequest {
 export class CounterpartiesApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Контрагенту. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к контрагенту
+     */
+    async addCounterpartyFileRaw(requestParameters: AddCounterpartyFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addCounterpartyFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addCounterpartyFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/counterparty/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Контрагенту. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к контрагенту
+     */
+    async addCounterpartyFile(requestParameters: AddCounterpartyFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addCounterpartyFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Контрагенту. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к контрагенту
      */
@@ -387,7 +491,7 @@ export class CounterpartiesApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/counterparty/{id}/files`;
+        let urlPath = `/entity/counterparty/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -619,6 +723,78 @@ export class CounterpartiesApi extends runtime.BaseAPI {
     }
 
     /**
+     * В теле запроса передается массив счетов. Для создания счета требуется accountNumber, для обновления — метаданные (meta).
+     * Массовое создание и обновление счетов контрагента
+     */
+    async createCounterpartyAccountsRaw(requestParameters: CreateCounterpartyAccountsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BatchResponseEntity>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createCounterpartyAccounts().'
+            );
+        }
+
+        if (requestParameters['account'] == null) {
+            throw new runtime.RequiredError(
+                'account',
+                'Required parameter "account" was null or undefined when calling createCounterpartyAccounts().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/counterparty/{id}/accounts/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['account']!.map(AccountToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
+    }
+
+    /**
+     * В теле запроса передается массив счетов. Для создания счета требуется accountNumber, для обновления — метаданные (meta).
+     * Массовое создание и обновление счетов контрагента
+     */
+    async createCounterpartyAccounts(requestParameters: CreateCounterpartyAccountsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BatchResponseEntity>> {
+        const response = await this.createCounterpartyAccountsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Создание нового контактного лица у данного Контрагента.
      * Создать контактное лицо контрагента
      */
@@ -687,6 +863,78 @@ export class CounterpartiesApi extends runtime.BaseAPI {
      */
     async createCounterpartyContactPerson(requestParameters: CreateCounterpartyContactPersonRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ContactPerson>> {
         const response = await this.createCounterpartyContactPersonRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * В теле запроса передается массив контактных лиц. Для создания требуется name, для обновления — метаданные (meta).
+     * Массовое создание и обновление контактных лиц контрагента
+     */
+    async createCounterpartyContactPersonsRaw(requestParameters: CreateCounterpartyContactPersonsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BatchResponseEntity>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createCounterpartyContactPersons().'
+            );
+        }
+
+        if (requestParameters['contactPerson'] == null) {
+            throw new runtime.RequiredError(
+                'contactPerson',
+                'Required parameter "contactPerson" was null or undefined when calling createCounterpartyContactPersons().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/counterparty/{id}/contactpersons/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['contactPerson']!.map(ContactPersonToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
+    }
+
+    /**
+     * В теле запроса передается массив контактных лиц. Для создания требуется name, для обновления — метаданные (meta).
+     * Массовое создание и обновление контактных лиц контрагента
+     */
+    async createCounterpartyContactPersons(requestParameters: CreateCounterpartyContactPersonsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BatchResponseEntity>> {
+        const response = await this.createCounterpartyContactPersonsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -885,6 +1133,78 @@ export class CounterpartiesApi extends runtime.BaseAPI {
      */
     async createCounterpartyNote(requestParameters: CreateCounterpartyNoteRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Note>> {
         const response = await this.createCounterpartyNoteRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * В теле запроса передается массив событий. Для создания события требуется description, для обновления — метаданные (meta).
+     * Массовое создание и обновление событий контрагента
+     */
+    async createCounterpartyNotesRaw(requestParameters: CreateCounterpartyNotesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BatchResponseEntity>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createCounterpartyNotes().'
+            );
+        }
+
+        if (requestParameters['note'] == null) {
+            throw new runtime.RequiredError(
+                'note',
+                'Required parameter "note" was null or undefined when calling createCounterpartyNotes().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/counterparty/{id}/notes/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['note']!.map(NoteToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
+    }
+
+    /**
+     * В теле запроса передается массив событий. Для создания события требуется description, для обновления — метаданные (meta).
+     * Массовое создание и обновление событий контрагента
+     */
+    async createCounterpartyNotes(requestParameters: CreateCounterpartyNotesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BatchResponseEntity>> {
+        const response = await this.createCounterpartyNotesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1783,7 +2103,7 @@ export class CounterpartiesApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данного Контрагента.
      * Получить файлы контрагента
      */
-    async getCounterpartyFilesRaw(requestParameters: GetCounterpartyFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getCounterpartyFilesRaw(requestParameters: GetCounterpartyFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1833,14 +2153,14 @@ export class CounterpartiesApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данного Контрагента.
      * Получить файлы контрагента
      */
-    async getCounterpartyFiles(requestParameters: GetCounterpartyFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getCounterpartyFiles(requestParameters: GetCounterpartyFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getCounterpartyFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2664,6 +2984,21 @@ export class CounterpartiesApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddCounterpartyFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddCounterpartyFileAcceptEnum = typeof AddCounterpartyFileAcceptEnum[keyof typeof AddCounterpartyFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddCounterpartyFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddCounterpartyFileContentTypeEnum = typeof AddCounterpartyFileContentTypeEnum[keyof typeof AddCounterpartyFileContentTypeEnum];
+/**
+ * @export
+ */
 export const AddCounterpartyFilesAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2724,6 +3059,21 @@ export type CreateCounterpartyAccountContentTypeEnum = typeof CreateCounterparty
 /**
  * @export
  */
+export const CreateCounterpartyAccountsAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateCounterpartyAccountsAcceptEnum = typeof CreateCounterpartyAccountsAcceptEnum[keyof typeof CreateCounterpartyAccountsAcceptEnum];
+/**
+ * @export
+ */
+export const CreateCounterpartyAccountsContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateCounterpartyAccountsContentTypeEnum = typeof CreateCounterpartyAccountsContentTypeEnum[keyof typeof CreateCounterpartyAccountsContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateCounterpartyContactPersonAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2736,6 +3086,21 @@ export const CreateCounterpartyContactPersonContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type CreateCounterpartyContactPersonContentTypeEnum = typeof CreateCounterpartyContactPersonContentTypeEnum[keyof typeof CreateCounterpartyContactPersonContentTypeEnum];
+/**
+ * @export
+ */
+export const CreateCounterpartyContactPersonsAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateCounterpartyContactPersonsAcceptEnum = typeof CreateCounterpartyContactPersonsAcceptEnum[keyof typeof CreateCounterpartyContactPersonsAcceptEnum];
+/**
+ * @export
+ */
+export const CreateCounterpartyContactPersonsContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateCounterpartyContactPersonsContentTypeEnum = typeof CreateCounterpartyContactPersonsContentTypeEnum[keyof typeof CreateCounterpartyContactPersonsContentTypeEnum];
 /**
  * @export
  */
@@ -2781,6 +3146,21 @@ export const CreateCounterpartyNoteContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type CreateCounterpartyNoteContentTypeEnum = typeof CreateCounterpartyNoteContentTypeEnum[keyof typeof CreateCounterpartyNoteContentTypeEnum];
+/**
+ * @export
+ */
+export const CreateCounterpartyNotesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateCounterpartyNotesAcceptEnum = typeof CreateCounterpartyNotesAcceptEnum[keyof typeof CreateCounterpartyNotesAcceptEnum];
+/**
+ * @export
+ */
+export const CreateCounterpartyNotesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateCounterpartyNotesContentTypeEnum = typeof CreateCounterpartyNotesContentTypeEnum[keyof typeof CreateCounterpartyNotesContentTypeEnum];
 /**
  * @export
  */

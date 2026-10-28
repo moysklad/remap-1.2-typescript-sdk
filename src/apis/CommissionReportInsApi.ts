@@ -27,6 +27,8 @@ import type {
   DeleteRowResult,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   State,
   StateRowResult,
 } from '../models/index.js';
@@ -55,11 +57,31 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     StateFromJSON,
     StateToJSON,
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddCommissionReportInFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddCommissionReportInFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddCommissionReportInFileContentTypeEnum;
+}
+
+export interface AddCommissionReportInFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddCommissionReportInFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddCommissionReportInFilesContentTypeEnum;
+}
 
 export interface CreateCommissionReportInRequest {
     commissionReportIn: Omit<CommissionReportIn, 'id'|'accountId'|'commitentSum'|'created'|'deleted'|'payedSum'|'printed'|'published'|'updated'>;
@@ -148,6 +170,13 @@ export interface DeleteCommissionReportInBatchRequest {
     contentType?: DeleteCommissionReportInBatchContentTypeEnum;
 }
 
+export interface DeleteCommissionReportInFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteCommissionReportInFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteCommissionReportInMetadataAttributeByIdRequest {
     id: string;
     accept?: DeleteCommissionReportInMetadataAttributeByIdAcceptEnum;
@@ -202,6 +231,14 @@ export interface GetCommissionReportInByIdRequest {
     accept?: GetCommissionReportInByIdAcceptEnum;
     acceptEncoding?: string;
     contentType?: GetCommissionReportInByIdContentTypeEnum;
+}
+
+export interface GetCommissionReportInFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetCommissionReportInFilesAcceptEnum;
+    acceptEncoding?: string;
 }
 
 export interface GetCommissionReportInListRequest {
@@ -334,6 +371,150 @@ export interface UpdateCommissionReportInReturnedPositionRequest {
  * 
  */
 export class CommissionReportInsApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Полученному отчету комиссионера. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Полученному отчету комиссионера
+     */
+    async addCommissionReportInFileRaw(requestParameters: AddCommissionReportInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addCommissionReportInFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addCommissionReportInFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/commissionreportin/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Полученному отчету комиссионера. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Полученному отчету комиссионера
+     */
+    async addCommissionReportInFile(requestParameters: AddCommissionReportInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addCommissionReportInFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Полученному отчету комиссионера. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Полученному отчету комиссионера
+     */
+    async addCommissionReportInFilesRaw(requestParameters: AddCommissionReportInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addCommissionReportInFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addCommissionReportInFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/commissionreportin/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Полученному отчету комиссионера. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Полученному отчету комиссионера
+     */
+    async addCommissionReportInFiles(requestParameters: AddCommissionReportInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addCommissionReportInFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать CommissionReportIn
@@ -1071,6 +1252,71 @@ export class CommissionReportInsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Полученного отчета комиссионера.
+     * Удалить файл Полученного отчета комиссионера
+     */
+    async deleteCommissionReportInFileRaw(requestParameters: DeleteCommissionReportInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteCommissionReportInFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteCommissionReportInFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/commissionreportin/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Полученного отчета комиссионера.
+     * Удалить файл Полученного отчета комиссионера
+     */
+    async deleteCommissionReportInFile(requestParameters: DeleteCommissionReportInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteCommissionReportInFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле CommissionReportIn
      */
     async deleteCommissionReportInMetadataAttributeByIdRaw(requestParameters: DeleteCommissionReportInMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -1531,6 +1777,72 @@ export class CommissionReportInsApi extends runtime.BaseAPI {
      */
     async getCommissionReportInById(requestParameters: GetCommissionReportInByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CommissionReportIn> {
         const response = await this.getCommissionReportInByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Полученного отчета комиссионера.
+     * Получить файлы Полученного отчета комиссионера
+     */
+    async getCommissionReportInFilesRaw(requestParameters: GetCommissionReportInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getCommissionReportInFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/commissionreportin/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Полученного отчета комиссионера.
+     * Получить файлы Полученного отчета комиссионера
+     */
+    async getCommissionReportInFiles(requestParameters: GetCommissionReportInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getCommissionReportInFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -2556,6 +2868,36 @@ export class CommissionReportInsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddCommissionReportInFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddCommissionReportInFileAcceptEnum = typeof AddCommissionReportInFileAcceptEnum[keyof typeof AddCommissionReportInFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddCommissionReportInFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddCommissionReportInFileContentTypeEnum = typeof AddCommissionReportInFileContentTypeEnum[keyof typeof AddCommissionReportInFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddCommissionReportInFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddCommissionReportInFilesAcceptEnum = typeof AddCommissionReportInFilesAcceptEnum[keyof typeof AddCommissionReportInFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddCommissionReportInFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddCommissionReportInFilesContentTypeEnum = typeof AddCommissionReportInFilesContentTypeEnum[keyof typeof AddCommissionReportInFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateCommissionReportInAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2721,6 +3063,14 @@ export type DeleteCommissionReportInBatchContentTypeEnum = typeof DeleteCommissi
 /**
  * @export
  */
+export const DeleteCommissionReportInFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteCommissionReportInFileAcceptEnum = typeof DeleteCommissionReportInFileAcceptEnum[keyof typeof DeleteCommissionReportInFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteCommissionReportInMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2823,6 +3173,14 @@ export const GetCommissionReportInByIdContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type GetCommissionReportInByIdContentTypeEnum = typeof GetCommissionReportInByIdContentTypeEnum[keyof typeof GetCommissionReportInByIdContentTypeEnum];
+/**
+ * @export
+ */
+export const GetCommissionReportInFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetCommissionReportInFilesAcceptEnum = typeof GetCommissionReportInFilesAcceptEnum[keyof typeof GetCommissionReportInFilesAcceptEnum];
 /**
  * @export
  */

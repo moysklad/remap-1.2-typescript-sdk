@@ -16,8 +16,14 @@
 import * as runtime from '../runtime.js';
 import type {
   BatchResponseEntity,
+  DeleteProductImagesRequestInner,
   DeleteRowResult,
   Errors,
+  FileUpload,
+  GetProductImages200Response,
+  Image,
+  StoreBalance,
+  StoreBalanceList,
   Variant,
   VariantList,
   VariantMetadata,
@@ -25,10 +31,22 @@ import type {
 import {
     BatchResponseEntityFromJSON,
     BatchResponseEntityToJSON,
+    DeleteProductImagesRequestInnerFromJSON,
+    DeleteProductImagesRequestInnerToJSON,
     DeleteRowResultFromJSON,
     DeleteRowResultToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetProductImages200ResponseFromJSON,
+    GetProductImages200ResponseToJSON,
+    ImageFromJSON,
+    ImageToJSON,
+    StoreBalanceFromJSON,
+    StoreBalanceToJSON,
+    StoreBalanceListFromJSON,
+    StoreBalanceListToJSON,
     VariantFromJSON,
     VariantToJSON,
     VariantListFromJSON,
@@ -37,12 +55,44 @@ import {
     VariantMetadataToJSON,
 } from '../models/index.js';
 
+export interface AddVariantImageRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddVariantImageAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddVariantImageContentTypeEnum;
+}
+
+export interface AddVariantImagesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddVariantImagesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddVariantImagesContentTypeEnum;
+}
+
 export interface CreateVariantRequest {
     variant: Omit<Variant, 'id'|'accountId'|'updated'>;
     accept?: CreateVariantAcceptEnum;
     acceptEncoding?: string;
     expand?: string;
     contentType?: CreateVariantContentTypeEnum;
+}
+
+export interface CreateVariantStoreBalanceRequest {
+    id: string;
+    storeBalance: Omit<StoreBalance, 'id'|'accountId'>;
+    accept?: CreateVariantStoreBalanceAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateVariantStoreBalanceContentTypeEnum;
+}
+
+export interface CreateVariantStoreBalancesRequest {
+    id: string;
+    storeBalance: Array<StoreBalance>;
+    accept?: CreateVariantStoreBalancesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateVariantStoreBalancesContentTypeEnum;
 }
 
 export interface CreateVariantsBatchRequest {
@@ -57,6 +107,36 @@ export interface DeleteVariantRequest {
     id: string;
     accept?: DeleteVariantAcceptEnum;
     acceptEncoding?: string;
+}
+
+export interface DeleteVariantImageRequest {
+    id: string;
+    imageId: string;
+    accept?: DeleteVariantImageAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface DeleteVariantImagesRequest {
+    id: string;
+    deleteProductImagesRequestInner: Array<DeleteProductImagesRequestInner>;
+    accept?: DeleteVariantImagesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: DeleteVariantImagesContentTypeEnum;
+}
+
+export interface DeleteVariantStoreBalanceRequest {
+    id: string;
+    storeBalanceId: string;
+    accept?: DeleteVariantStoreBalanceAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface DeleteVariantStoreBalancesRequest {
+    id: string;
+    deleteProductImagesRequestInner: Array<DeleteProductImagesRequestInner>;
+    accept?: DeleteVariantStoreBalancesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: DeleteVariantStoreBalancesContentTypeEnum;
 }
 
 export interface DeleteVariantsBatchRequest {
@@ -74,8 +154,32 @@ export interface GetVariantByIdRequest {
     acceptEncoding?: string;
 }
 
+export interface GetVariantImagesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    fields?: GetVariantImagesFieldsEnum;
+    accept?: GetVariantImagesAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface GetVariantMetadataRequest {
     accept?: GetVariantMetadataAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetVariantStoreBalanceByIdRequest {
+    id: string;
+    storeBalanceId: string;
+    accept?: GetVariantStoreBalanceByIdAcceptEnum;
+    acceptEncoding?: string;
+}
+
+export interface GetVariantStoreBalancesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetVariantStoreBalancesAcceptEnum;
     acceptEncoding?: string;
 }
 
@@ -100,10 +204,163 @@ export interface UpdateVariantRequest {
     contentType?: UpdateVariantContentTypeEnum;
 }
 
+export interface UpdateVariantStoreBalanceRequest {
+    id: string;
+    storeBalanceId: string;
+    storeBalance: Omit<StoreBalance, 'id'|'accountId'>;
+    accept?: UpdateVariantStoreBalanceAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: UpdateVariantStoreBalanceContentTypeEnum;
+}
+
 /**
  * 
  */
 export class VariantsApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новое Изображение к Модификации. В поле `content` нужно указать изображение, закодированное в Base64, в поле `filename` — имя файла с расширением. У Модификации может быть не более 10 Изображений. 
+     * Добавить изображение к Модификации
+     */
+    async addVariantImageRaw(requestParameters: AddVariantImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Image>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addVariantImage().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addVariantImage().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/images`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ImageFromJSON));
+    }
+
+    /**
+     * Добавить новое Изображение к Модификации. В поле `content` нужно указать изображение, закодированное в Base64, в поле `filename` — имя файла с расширением. У Модификации может быть не более 10 Изображений. 
+     * Добавить изображение к Модификации
+     */
+    async addVariantImage(requestParameters: AddVariantImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Image>> {
+        const response = await this.addVariantImageRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Установить список Изображений Модификации. В теле запроса нужно передать массив Изображений, которые должны быть у Модификации. Чтобы оставить существующие Изображения, передайте их метаданные. Для новых Изображений в поле `content` нужно указать изображение, закодированное в Base64, в поле `filename` — имя файла с расширением. У Модификации может быть не более 10 Изображений. 
+     * Изменить список изображений Модификации
+     */
+    async addVariantImagesRaw(requestParameters: AddVariantImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<Image>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addVariantImages().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addVariantImages().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/images/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ImageFromJSON));
+    }
+
+    /**
+     * Установить список Изображений Модификации. В теле запроса нужно передать массив Изображений, которые должны быть у Модификации. Чтобы оставить существующие Изображения, передайте их метаданные. Для новых Изображений в поле `content` нужно указать изображение, закодированное в Base64, в поле `filename` — имя файла с расширением. У Модификации может быть не более 10 Изображений. 
+     * Изменить список изображений Модификации
+     */
+    async addVariantImages(requestParameters: AddVariantImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<Image>> {
+        const response = await this.addVariantImagesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать Модификацию
@@ -168,6 +425,150 @@ export class VariantsApi extends runtime.BaseAPI {
      */
     async createVariant(requestParameters: CreateVariantRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Variant> {
         const response = await this.createVariantRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Создание нового Неснижаемого остатка Модификации для склада.
+     * Создать НСО модификации для склада
+     */
+    async createVariantStoreBalanceRaw(requestParameters: CreateVariantStoreBalanceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<StoreBalance>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createVariantStoreBalance().'
+            );
+        }
+
+        if (requestParameters['storeBalance'] == null) {
+            throw new runtime.RequiredError(
+                'storeBalance',
+                'Required parameter "storeBalance" was null or undefined when calling createVariantStoreBalance().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/storebalances`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StoreBalanceToJSON(requestParameters['storeBalance']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(StoreBalanceFromJSON));
+    }
+
+    /**
+     * Создание нового Неснижаемого остатка Модификации для склада.
+     * Создать НСО модификации для склада
+     */
+    async createVariantStoreBalance(requestParameters: CreateVariantStoreBalanceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<StoreBalance>> {
+        const response = await this.createVariantStoreBalanceRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * В теле запроса передается массив неснижаемых остатков по складам. Для создания требуются store и quantity, для обновления — метаданные (meta).
+     * Массовое создание и обновление неснижаемых остатков модификации
+     */
+    async createVariantStoreBalancesRaw(requestParameters: CreateVariantStoreBalancesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BatchResponseEntity>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createVariantStoreBalances().'
+            );
+        }
+
+        if (requestParameters['storeBalance'] == null) {
+            throw new runtime.RequiredError(
+                'storeBalance',
+                'Required parameter "storeBalance" was null or undefined when calling createVariantStoreBalances().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/storebalances/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['storeBalance']!.map(StoreBalanceToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
+    }
+
+    /**
+     * В теле запроса передается массив неснижаемых остатков по складам. Для создания требуются store и quantity, для обновления — метаданные (meta).
+     * Массовое создание и обновление неснижаемых остатков модификации
+     */
+    async createVariantStoreBalances(requestParameters: CreateVariantStoreBalancesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BatchResponseEntity>> {
+        const response = await this.createVariantStoreBalancesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -290,6 +691,278 @@ export class VariantsApi extends runtime.BaseAPI {
      */
     async deleteVariant(requestParameters: DeleteVariantRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
         await this.deleteVariantRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Удаление Изображения Модификации.
+     * Удалить изображение Модификации
+     */
+    async deleteVariantImageRaw(requestParameters: DeleteVariantImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteVariantImage().'
+            );
+        }
+
+        if (requestParameters['imageId'] == null) {
+            throw new runtime.RequiredError(
+                'imageId',
+                'Required parameter "imageId" was null or undefined when calling deleteVariantImage().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/images/{imageId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"imageId"}}`, encodeURIComponent(String(requestParameters['imageId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Изображения Модификации.
+     * Удалить изображение Модификации
+     */
+    async deleteVariantImage(requestParameters: DeleteVariantImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteVariantImageRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Массовое удаление Изображений Модификации.
+     * Массовое удаление изображений Модификации
+     */
+    async deleteVariantImagesRaw(requestParameters: DeleteVariantImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteVariantImages().'
+            );
+        }
+
+        if (requestParameters['deleteProductImagesRequestInner'] == null) {
+            throw new runtime.RequiredError(
+                'deleteProductImagesRequestInner',
+                'Required parameter "deleteProductImagesRequestInner" was null or undefined when calling deleteVariantImages().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/images/delete`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['deleteProductImagesRequestInner']!.map(DeleteProductImagesRequestInnerToJSON),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Массовое удаление Изображений Модификации.
+     * Массовое удаление изображений Модификации
+     */
+    async deleteVariantImages(requestParameters: DeleteVariantImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteVariantImagesRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Удаление Неснижаемого остатка Модификации для склада.
+     * Удалить НСО модификации по складу
+     */
+    async deleteVariantStoreBalanceRaw(requestParameters: DeleteVariantStoreBalanceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteVariantStoreBalance().'
+            );
+        }
+
+        if (requestParameters['storeBalanceId'] == null) {
+            throw new runtime.RequiredError(
+                'storeBalanceId',
+                'Required parameter "storeBalanceId" was null or undefined when calling deleteVariantStoreBalance().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/storebalances/{storeBalanceId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"storeBalanceId"}}`, encodeURIComponent(String(requestParameters['storeBalanceId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Неснижаемого остатка Модификации для склада.
+     * Удалить НСО модификации по складу
+     */
+    async deleteVariantStoreBalance(requestParameters: DeleteVariantStoreBalanceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteVariantStoreBalanceRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * Массовое удаление Неснижаемых остатков Модификации по складам.
+     * Массовое удаление НСО модификации по складам
+     */
+    async deleteVariantStoreBalancesRaw(requestParameters: DeleteVariantStoreBalancesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteVariantStoreBalances().'
+            );
+        }
+
+        if (requestParameters['deleteProductImagesRequestInner'] == null) {
+            throw new runtime.RequiredError(
+                'deleteProductImagesRequestInner',
+                'Required parameter "deleteProductImagesRequestInner" was null or undefined when calling deleteVariantStoreBalances().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/storebalances/delete`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['deleteProductImagesRequestInner']!.map(DeleteProductImagesRequestInnerToJSON),
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Массовое удаление Неснижаемых остатков Модификации по складам.
+     * Массовое удаление НСО модификации по складам
+     */
+    async deleteVariantStoreBalances(requestParameters: DeleteVariantStoreBalancesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteVariantStoreBalancesRaw(requestParameters, initOverrides);
     }
 
     /**
@@ -419,6 +1092,76 @@ export class VariantsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Запрос на получение всех Изображений Модификации.
+     * Получить изображения Модификации
+     */
+    async getVariantImagesRaw(requestParameters: GetVariantImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductImages200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getVariantImages().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        if (requestParameters['fields'] != null) {
+            queryParameters['fields'] = requestParameters['fields'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/images`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductImages200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение всех Изображений Модификации.
+     * Получить изображения Модификации
+     */
+    async getVariantImages(requestParameters: GetVariantImagesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductImages200Response> {
+        const response = await this.getVariantImagesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Метаданные Модификаций
      */
     async getVariantMetadataRaw(requestParameters: GetVariantMetadataRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<VariantMetadata>> {
@@ -463,6 +1206,138 @@ export class VariantsApi extends runtime.BaseAPI {
      */
     async getVariantMetadata(requestParameters: GetVariantMetadataRequest = {}, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<VariantMetadata> {
         const response = await this.getVariantMetadataRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение отдельного Неснижаемого остатка Модификации по складу.
+     * Получить НСО модификации по складу
+     */
+    async getVariantStoreBalanceByIdRaw(requestParameters: GetVariantStoreBalanceByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StoreBalance>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getVariantStoreBalanceById().'
+            );
+        }
+
+        if (requestParameters['storeBalanceId'] == null) {
+            throw new runtime.RequiredError(
+                'storeBalanceId',
+                'Required parameter "storeBalanceId" was null or undefined when calling getVariantStoreBalanceById().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/storebalances/{storeBalanceId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"storeBalanceId"}}`, encodeURIComponent(String(requestParameters['storeBalanceId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => StoreBalanceFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение отдельного Неснижаемого остатка Модификации по складу.
+     * Получить НСО модификации по складу
+     */
+    async getVariantStoreBalanceById(requestParameters: GetVariantStoreBalanceByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StoreBalance> {
+        const response = await this.getVariantStoreBalanceByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка Неснижаемых остатков Модификации по складам.
+     * Получить НСО модификации по складам
+     */
+    async getVariantStoreBalancesRaw(requestParameters: GetVariantStoreBalancesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StoreBalanceList>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getVariantStoreBalances().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/storebalances`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => StoreBalanceListFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка Неснижаемых остатков Модификации по складам.
+     * Получить НСО модификации по складам
+     */
+    async getVariantStoreBalances(requestParameters: GetVariantStoreBalancesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StoreBalanceList> {
+        const response = await this.getVariantStoreBalancesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -616,8 +1491,118 @@ export class VariantsApi extends runtime.BaseAPI {
         return await response.value();
     }
 
+    /**
+     * Обновление Неснижаемого остатка Модификации для склада.
+     * Изменить НСО модификации по складу
+     */
+    async updateVariantStoreBalanceRaw(requestParameters: UpdateVariantStoreBalanceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<StoreBalance>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling updateVariantStoreBalance().'
+            );
+        }
+
+        if (requestParameters['storeBalanceId'] == null) {
+            throw new runtime.RequiredError(
+                'storeBalanceId',
+                'Required parameter "storeBalanceId" was null or undefined when calling updateVariantStoreBalance().'
+            );
+        }
+
+        if (requestParameters['storeBalance'] == null) {
+            throw new runtime.RequiredError(
+                'storeBalance',
+                'Required parameter "storeBalance" was null or undefined when calling updateVariantStoreBalance().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/variant/{id}/storebalances/{storeBalanceId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"storeBalanceId"}}`, encodeURIComponent(String(requestParameters['storeBalanceId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+            body: StoreBalanceToJSON(requestParameters['storeBalance']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => StoreBalanceFromJSON(jsonValue));
+    }
+
+    /**
+     * Обновление Неснижаемого остатка Модификации для склада.
+     * Изменить НСО модификации по складу
+     */
+    async updateVariantStoreBalance(requestParameters: UpdateVariantStoreBalanceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<StoreBalance> {
+        const response = await this.updateVariantStoreBalanceRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
 }
 
+/**
+ * @export
+ */
+export const AddVariantImageAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddVariantImageAcceptEnum = typeof AddVariantImageAcceptEnum[keyof typeof AddVariantImageAcceptEnum];
+/**
+ * @export
+ */
+export const AddVariantImageContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddVariantImageContentTypeEnum = typeof AddVariantImageContentTypeEnum[keyof typeof AddVariantImageContentTypeEnum];
+/**
+ * @export
+ */
+export const AddVariantImagesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddVariantImagesAcceptEnum = typeof AddVariantImagesAcceptEnum[keyof typeof AddVariantImagesAcceptEnum];
+/**
+ * @export
+ */
+export const AddVariantImagesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddVariantImagesContentTypeEnum = typeof AddVariantImagesContentTypeEnum[keyof typeof AddVariantImagesContentTypeEnum];
 /**
  * @export
  */
@@ -633,6 +1618,36 @@ export const CreateVariantContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type CreateVariantContentTypeEnum = typeof CreateVariantContentTypeEnum[keyof typeof CreateVariantContentTypeEnum];
+/**
+ * @export
+ */
+export const CreateVariantStoreBalanceAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateVariantStoreBalanceAcceptEnum = typeof CreateVariantStoreBalanceAcceptEnum[keyof typeof CreateVariantStoreBalanceAcceptEnum];
+/**
+ * @export
+ */
+export const CreateVariantStoreBalanceContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateVariantStoreBalanceContentTypeEnum = typeof CreateVariantStoreBalanceContentTypeEnum[keyof typeof CreateVariantStoreBalanceContentTypeEnum];
+/**
+ * @export
+ */
+export const CreateVariantStoreBalancesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateVariantStoreBalancesAcceptEnum = typeof CreateVariantStoreBalancesAcceptEnum[keyof typeof CreateVariantStoreBalancesAcceptEnum];
+/**
+ * @export
+ */
+export const CreateVariantStoreBalancesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateVariantStoreBalancesContentTypeEnum = typeof CreateVariantStoreBalancesContentTypeEnum[keyof typeof CreateVariantStoreBalancesContentTypeEnum];
 /**
  * @export
  */
@@ -656,6 +1671,52 @@ export const DeleteVariantAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type DeleteVariantAcceptEnum = typeof DeleteVariantAcceptEnum[keyof typeof DeleteVariantAcceptEnum];
+/**
+ * @export
+ */
+export const DeleteVariantImageAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteVariantImageAcceptEnum = typeof DeleteVariantImageAcceptEnum[keyof typeof DeleteVariantImageAcceptEnum];
+/**
+ * @export
+ */
+export const DeleteVariantImagesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteVariantImagesAcceptEnum = typeof DeleteVariantImagesAcceptEnum[keyof typeof DeleteVariantImagesAcceptEnum];
+/**
+ * @export
+ */
+export const DeleteVariantImagesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type DeleteVariantImagesContentTypeEnum = typeof DeleteVariantImagesContentTypeEnum[keyof typeof DeleteVariantImagesContentTypeEnum];
+/**
+ * @export
+ */
+export const DeleteVariantStoreBalanceAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteVariantStoreBalanceAcceptEnum = typeof DeleteVariantStoreBalanceAcceptEnum[keyof typeof DeleteVariantStoreBalanceAcceptEnum];
+/**
+ * @export
+ */
+export const DeleteVariantStoreBalancesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteVariantStoreBalancesAcceptEnum = typeof DeleteVariantStoreBalancesAcceptEnum[keyof typeof DeleteVariantStoreBalancesAcceptEnum];
+/**
+ * @export
+ */
+export const DeleteVariantStoreBalancesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type DeleteVariantStoreBalancesContentTypeEnum = typeof DeleteVariantStoreBalancesContentTypeEnum[keyof typeof DeleteVariantStoreBalancesContentTypeEnum];
 /**
  * @export
  */
@@ -692,11 +1753,45 @@ export type GetVariantByIdAcceptEnum = typeof GetVariantByIdAcceptEnum[keyof typ
 /**
  * @export
  */
+export const GetVariantImagesFieldsEnum = {
+    MinimumStock: 'minimumStock',
+    DownloadPermanentHref: 'downloadPermanentHref',
+    Stock: 'stock',
+    Declaration: 'declaration'
+} as const;
+export type GetVariantImagesFieldsEnum = typeof GetVariantImagesFieldsEnum[keyof typeof GetVariantImagesFieldsEnum];
+/**
+ * @export
+ */
+export const GetVariantImagesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetVariantImagesAcceptEnum = typeof GetVariantImagesAcceptEnum[keyof typeof GetVariantImagesAcceptEnum];
+/**
+ * @export
+ */
 export const GetVariantMetadataAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type GetVariantMetadataAcceptEnum = typeof GetVariantMetadataAcceptEnum[keyof typeof GetVariantMetadataAcceptEnum];
+/**
+ * @export
+ */
+export const GetVariantStoreBalanceByIdAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetVariantStoreBalanceByIdAcceptEnum = typeof GetVariantStoreBalanceByIdAcceptEnum[keyof typeof GetVariantStoreBalanceByIdAcceptEnum];
+/**
+ * @export
+ */
+export const GetVariantStoreBalancesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetVariantStoreBalancesAcceptEnum = typeof GetVariantStoreBalancesAcceptEnum[keyof typeof GetVariantStoreBalancesAcceptEnum];
 /**
  * @export
  */
@@ -730,3 +1825,18 @@ export const UpdateVariantContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type UpdateVariantContentTypeEnum = typeof UpdateVariantContentTypeEnum[keyof typeof UpdateVariantContentTypeEnum];
+/**
+ * @export
+ */
+export const UpdateVariantStoreBalanceAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type UpdateVariantStoreBalanceAcceptEnum = typeof UpdateVariantStoreBalanceAcceptEnum[keyof typeof UpdateVariantStoreBalanceAcceptEnum];
+/**
+ * @export
+ */
+export const UpdateVariantStoreBalanceContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type UpdateVariantStoreBalanceContentTypeEnum = typeof UpdateVariantStoreBalanceContentTypeEnum[keyof typeof UpdateVariantStoreBalanceContentTypeEnum];

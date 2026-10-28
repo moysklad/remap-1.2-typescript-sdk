@@ -19,7 +19,7 @@ import type {
   DeleteRowResult,
   Errors,
   FileUpload,
-  GetProductFiles200Response,
+  GetTaskFiles200Response,
   Service,
   ServiceList,
 } from '../models/index.js';
@@ -32,13 +32,21 @@ import {
     ErrorsToJSON,
     FileUploadFromJSON,
     FileUploadToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     ServiceFromJSON,
     ServiceToJSON,
     ServiceListFromJSON,
     ServiceListToJSON,
 } from '../models/index.js';
+
+export interface AddServiceFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddServiceFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddServiceFileContentTypeEnum;
+}
 
 export interface AddServiceFilesRequest {
     id: string;
@@ -125,6 +133,78 @@ export interface UpdateServiceRequest {
 export class ServicesApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Услуге. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к услуге
+     */
+    async addServiceFileRaw(requestParameters: AddServiceFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addServiceFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addServiceFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/service/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Услуге. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к услуге
+     */
+    async addServiceFile(requestParameters: AddServiceFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addServiceFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Услуге. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к услуге
      */
@@ -173,7 +253,7 @@ export class ServicesApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/service/{id}/files`;
+        let urlPath = `/entity/service/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -584,7 +664,7 @@ export class ServicesApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данной Услуги.
      * Получить файлы услуги
      */
-    async getServiceFilesRaw(requestParameters: GetServiceFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getServiceFilesRaw(requestParameters: GetServiceFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -634,14 +714,14 @@ export class ServicesApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данной Услуги.
      * Получить файлы услуги
      */
-    async getServiceFiles(requestParameters: GetServiceFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getServiceFiles(requestParameters: GetServiceFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getServiceFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -798,6 +878,21 @@ export class ServicesApi extends runtime.BaseAPI {
 
 }
 
+/**
+ * @export
+ */
+export const AddServiceFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddServiceFileAcceptEnum = typeof AddServiceFileAcceptEnum[keyof typeof AddServiceFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddServiceFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddServiceFileContentTypeEnum = typeof AddServiceFileContentTypeEnum[keyof typeof AddServiceFileContentTypeEnum];
 /**
  * @export
  */

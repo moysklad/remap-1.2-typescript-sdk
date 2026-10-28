@@ -22,8 +22,8 @@ import type {
   DeleteRowResult,
   Errors,
   FileUpload,
-  GetProductFiles200Response,
   GetProductImages200Response,
+  GetTaskFiles200Response,
   Image,
   Metadata,
   Product,
@@ -46,10 +46,10 @@ import {
     ErrorsToJSON,
     FileUploadFromJSON,
     FileUploadToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
     GetProductImages200ResponseFromJSON,
     GetProductImages200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     ImageFromJSON,
     ImageToJSON,
     MetadataFromJSON,
@@ -63,6 +63,14 @@ import {
     StoreBalanceListFromJSON,
     StoreBalanceListToJSON,
 } from '../models/index.js';
+
+export interface AddProductFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddProductFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddProductFileContentTypeEnum;
+}
 
 export interface AddProductFilesRequest {
     id: string;
@@ -109,6 +117,14 @@ export interface CreateProductStoreBalanceRequest {
     accept?: CreateProductStoreBalanceAcceptEnum;
     acceptEncoding?: string;
     contentType?: CreateProductStoreBalanceContentTypeEnum;
+}
+
+export interface CreateProductStoreBalancesRequest {
+    id: string;
+    storeBalance: Array<StoreBalance>;
+    accept?: CreateProductStoreBalancesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: CreateProductStoreBalancesContentTypeEnum;
 }
 
 export interface CreateProductsBatchRequest {
@@ -277,6 +293,78 @@ export interface UpdateProductStoreBalanceRequest {
 export class ProductsApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Товару. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к товару
+     */
+    async addProductFileRaw(requestParameters: AddProductFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addProductFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addProductFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/product/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Товару. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к товару
+     */
+    async addProductFile(requestParameters: AddProductFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addProductFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Товару. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к товару
      */
@@ -325,7 +413,7 @@ export class ProductsApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/product/{id}/files`;
+        let urlPath = `/entity/product/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -693,6 +781,78 @@ export class ProductsApi extends runtime.BaseAPI {
      */
     async createProductStoreBalance(requestParameters: CreateProductStoreBalanceRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<StoreBalance>> {
         const response = await this.createProductStoreBalanceRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * В теле запроса передается массив неснижаемых остатков по складам. Для создания требуются store и quantity, для обновления — метаданные (meta).
+     * Массовое создание и обновление неснижаемых остатков товара
+     */
+    async createProductStoreBalancesRaw(requestParameters: CreateProductStoreBalancesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BatchResponseEntity>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling createProductStoreBalances().'
+            );
+        }
+
+        if (requestParameters['storeBalance'] == null) {
+            throw new runtime.RequiredError(
+                'storeBalance',
+                'Required parameter "storeBalance" was null or undefined when calling createProductStoreBalances().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/product/{id}/storebalances/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['storeBalance']!.map(StoreBalanceToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
+    }
+
+    /**
+     * В теле запроса передается массив неснижаемых остатков по складам. Для создания требуются store и quantity, для обновления — метаданные (meta).
+     * Массовое создание и обновление неснижаемых остатков товара
+     */
+    async createProductStoreBalances(requestParameters: CreateProductStoreBalancesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BatchResponseEntity>> {
+        const response = await this.createProductStoreBalancesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1397,7 +1557,7 @@ export class ProductsApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данного Товара.
      * Получить файлы товара
      */
-    async getProductFilesRaw(requestParameters: GetProductFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getProductFilesRaw(requestParameters: GetProductFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1447,14 +1607,14 @@ export class ProductsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данного Товара.
      * Получить файлы товара
      */
-    async getProductFiles(requestParameters: GetProductFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getProductFiles(requestParameters: GetProductFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getProductFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2086,6 +2246,21 @@ export class ProductsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddProductFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddProductFileAcceptEnum = typeof AddProductFileAcceptEnum[keyof typeof AddProductFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddProductFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddProductFileContentTypeEnum = typeof AddProductFileContentTypeEnum[keyof typeof AddProductFileContentTypeEnum];
+/**
+ * @export
+ */
 export const AddProductFilesAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -2173,6 +2348,21 @@ export const CreateProductStoreBalanceContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type CreateProductStoreBalanceContentTypeEnum = typeof CreateProductStoreBalanceContentTypeEnum[keyof typeof CreateProductStoreBalanceContentTypeEnum];
+/**
+ * @export
+ */
+export const CreateProductStoreBalancesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type CreateProductStoreBalancesAcceptEnum = typeof CreateProductStoreBalancesAcceptEnum[keyof typeof CreateProductStoreBalancesAcceptEnum];
+/**
+ * @export
+ */
+export const CreateProductStoreBalancesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type CreateProductStoreBalancesContentTypeEnum = typeof CreateProductStoreBalancesContentTypeEnum[keyof typeof CreateProductStoreBalancesContentTypeEnum];
 /**
  * @export
  */

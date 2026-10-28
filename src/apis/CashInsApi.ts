@@ -23,6 +23,8 @@ import type {
   DeleteRowResult,
   DocumentMetadata,
   Errors,
+  FileUpload,
+  GetTaskFiles200Response,
   State,
   StateRowResult,
 } from '../models/index.js';
@@ -43,11 +45,31 @@ import {
     DocumentMetadataToJSON,
     ErrorsFromJSON,
     ErrorsToJSON,
+    FileUploadFromJSON,
+    FileUploadToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     StateFromJSON,
     StateToJSON,
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddCashInFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddCashInFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddCashInFileContentTypeEnum;
+}
+
+export interface AddCashInFilesRequest {
+    id: string;
+    fileUpload: Array<FileUpload>;
+    accept?: AddCashInFilesAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddCashInFilesContentTypeEnum;
+}
 
 export interface CreateCashInRequest {
     cashIn: Omit<CashIn, 'id'|'accountId'|'created'|'deleted'|'updated'|'printed'|'published'|'shared'>;
@@ -100,6 +122,13 @@ export interface DeleteCashInBatchRequest {
     contentType?: DeleteCashInBatchContentTypeEnum;
 }
 
+export interface DeleteCashInFileRequest {
+    id: string;
+    fileId: string;
+    accept?: DeleteCashInFileAcceptEnum;
+    acceptEncoding?: string;
+}
+
 export interface DeleteCashInMetadataAttributeByIdRequest {
     id: string;
     accept?: DeleteCashInMetadataAttributeByIdAcceptEnum;
@@ -120,6 +149,14 @@ export interface GetCashInByIdRequest {
     accept?: GetCashInByIdAcceptEnum;
     acceptEncoding?: string;
     contentType?: GetCashInByIdContentTypeEnum;
+}
+
+export interface GetCashInFilesRequest {
+    id: string;
+    limit?: number;
+    offset?: number;
+    accept?: GetCashInFilesAcceptEnum;
+    acceptEncoding?: string;
 }
 
 export interface GetCashInListRequest {
@@ -202,6 +239,150 @@ export interface UpdateCashInMetadataStateByIdRequest {
  * 
  */
 export class CashInsApi extends runtime.BaseAPI {
+
+    /**
+     * Добавить новый Файл к Приходному ордеру. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Приходному ордеру
+     */
+    async addCashInFileRaw(requestParameters: AddCashInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addCashInFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addCashInFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/cashin/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Приходному ордеру. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к Приходному ордеру
+     */
+    async addCashInFile(requestParameters: AddCashInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addCashInFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Добавить новые Файлы к Приходному ордеру. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Приходному ордеру
+     */
+    async addCashInFilesRaw(requestParameters: AddCashInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addCashInFiles().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addCashInFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/cashin/{id}/files/batch`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['fileUpload']!.map(FileUploadToJSON),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новые Файлы к Приходному ордеру. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файлы к Приходному ордеру
+     */
+    async addCashInFiles(requestParameters: AddCashInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addCashInFilesRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * Создать CashIn
@@ -643,6 +824,71 @@ export class CashInsApi extends runtime.BaseAPI {
     }
 
     /**
+     * Удаление Файла Приходного ордера.
+     * Удалить файл Приходного ордера
+     */
+    async deleteCashInFileRaw(requestParameters: DeleteCashInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling deleteCashInFile().'
+            );
+        }
+
+        if (requestParameters['fileId'] == null) {
+            throw new runtime.RequiredError(
+                'fileId',
+                'Required parameter "fileId" was null or undefined when calling deleteCashInFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/cashin/{id}/files/{fileId}`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+        urlPath = urlPath.replace(`{${"fileId"}}`, encodeURIComponent(String(requestParameters['fileId'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * Удаление Файла Приходного ордера.
+     * Удалить файл Приходного ордера
+     */
+    async deleteCashInFile(requestParameters: DeleteCashInFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.deleteCashInFileRaw(requestParameters, initOverrides);
+    }
+
+    /**
      * Удалить отдельное доп. поле CashIn
      */
     async deleteCashInMetadataAttributeByIdRaw(requestParameters: DeleteCashInMetadataAttributeByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
@@ -821,6 +1067,72 @@ export class CashInsApi extends runtime.BaseAPI {
      */
     async getCashInById(requestParameters: GetCashInByIdRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<CashIn> {
         const response = await this.getCashInByIdRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Приходного ордера.
+     * Получить файлы Приходного ордера
+     */
+    async getCashInFilesRaw(requestParameters: GetCashInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling getCashInFiles().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/cashin/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
+    }
+
+    /**
+     * Запрос на получение списка всех Файлов Приходного ордера.
+     * Получить файлы Приходного ордера
+     */
+    async getCashInFiles(requestParameters: GetCashInFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
+        const response = await this.getCashInFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1453,6 +1765,36 @@ export class CashInsApi extends runtime.BaseAPI {
 /**
  * @export
  */
+export const AddCashInFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddCashInFileAcceptEnum = typeof AddCashInFileAcceptEnum[keyof typeof AddCashInFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddCashInFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddCashInFileContentTypeEnum = typeof AddCashInFileContentTypeEnum[keyof typeof AddCashInFileContentTypeEnum];
+/**
+ * @export
+ */
+export const AddCashInFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddCashInFilesAcceptEnum = typeof AddCashInFilesAcceptEnum[keyof typeof AddCashInFilesAcceptEnum];
+/**
+ * @export
+ */
+export const AddCashInFilesContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddCashInFilesContentTypeEnum = typeof AddCashInFilesContentTypeEnum[keyof typeof AddCashInFilesContentTypeEnum];
+/**
+ * @export
+ */
 export const CreateCashInAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1558,6 +1900,14 @@ export type DeleteCashInBatchContentTypeEnum = typeof DeleteCashInBatchContentTy
 /**
  * @export
  */
+export const DeleteCashInFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type DeleteCashInFileAcceptEnum = typeof DeleteCashInFileAcceptEnum[keyof typeof DeleteCashInFileAcceptEnum];
+/**
+ * @export
+ */
 export const DeleteCashInMetadataAttributeByIdAcceptEnum = {
     ApplicationJson: 'application/json',
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
@@ -1600,6 +1950,14 @@ export const GetCashInByIdContentTypeEnum = {
     ApplicationJson: 'application/json'
 } as const;
 export type GetCashInByIdContentTypeEnum = typeof GetCashInByIdContentTypeEnum[keyof typeof GetCashInByIdContentTypeEnum];
+/**
+ * @export
+ */
+export const GetCashInFilesAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type GetCashInFilesAcceptEnum = typeof GetCashInFilesAcceptEnum[keyof typeof GetCashInFilesAcceptEnum];
 /**
  * @export
  */

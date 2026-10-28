@@ -25,7 +25,7 @@ import type {
   EventNote,
   EventNoteList,
   FileUpload,
-  GetProductFiles200Response,
+  GetTaskFiles200Response,
   PurchaseReturn,
   PurchaseReturnList,
   PurchaseReturnPosition,
@@ -54,8 +54,8 @@ import {
     EventNoteListToJSON,
     FileUploadFromJSON,
     FileUploadToJSON,
-    GetProductFiles200ResponseFromJSON,
-    GetProductFiles200ResponseToJSON,
+    GetTaskFiles200ResponseFromJSON,
+    GetTaskFiles200ResponseToJSON,
     PurchaseReturnFromJSON,
     PurchaseReturnToJSON,
     PurchaseReturnListFromJSON,
@@ -69,6 +69,14 @@ import {
     StateRowResultFromJSON,
     StateRowResultToJSON,
 } from '../models/index.js';
+
+export interface AddPurchaseReturnFileRequest {
+    id: string;
+    fileUpload: FileUpload;
+    accept?: AddPurchaseReturnFileAcceptEnum;
+    acceptEncoding?: string;
+    contentType?: AddPurchaseReturnFileContentTypeEnum;
+}
 
 export interface AddPurchaseReturnFilesRequest {
     id: string;
@@ -364,6 +372,78 @@ export interface UpdatePurchaseReturnPositionRequest {
 export class PurchaseReturnsApi extends runtime.BaseAPI {
 
     /**
+     * Добавить новый Файл к Возврату поставщику. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к возврату поставщику
+     */
+    async addPurchaseReturnFileRaw(requestParameters: AddPurchaseReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<any>>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling addPurchaseReturnFile().'
+            );
+        }
+
+        if (requestParameters['fileUpload'] == null) {
+            throw new runtime.RequiredError(
+                'fileUpload',
+                'Required parameter "fileUpload" was null or undefined when calling addPurchaseReturnFile().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        if (requestParameters['accept'] != null) {
+            headerParameters['accept'] = String(requestParameters['accept']);
+        }
+
+        if (requestParameters['acceptEncoding'] != null) {
+            headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        }
+
+        if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
+            headerParameters["Authorization"] = "Basic " + btoa(this.configuration.username + ":" + this.configuration.password);
+        }
+        if (this.configuration && this.configuration.accessToken) {
+            const token = this.configuration.accessToken;
+            const tokenString = await token("bearerAuth", []);
+
+            if (tokenString) {
+                headerParameters["Authorization"] = `Bearer ${tokenString}`;
+            }
+        }
+
+        let urlPath = `/entity/purchasereturn/{id}/files`;
+        urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
+
+        const response = await this.request({
+            path: urlPath,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: FileUploadToJSON(requestParameters['fileUpload']),
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse<any>(response);
+    }
+
+    /**
+     * Добавить новый Файл к Возврату поставщику. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
+     * Добавить файл к возврату поставщику
+     */
+    async addPurchaseReturnFile(requestParameters: AddPurchaseReturnFileRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<any>> {
+        const response = await this.addPurchaseReturnFileRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * Добавить новые Файлы к Возврату поставщику. В одном запросе можно добавить максимум 10 Файлов. В поле `content` нужно указать файл, закодированный в Base64, в поле `filename` — имя файла с расширением. 
      * Добавить файлы к возврату поставщику
      */
@@ -412,7 +492,7 @@ export class PurchaseReturnsApi extends runtime.BaseAPI {
             }
         }
 
-        let urlPath = `/entity/purchasereturn/{id}/files`;
+        let urlPath = `/entity/purchasereturn/{id}/files/batch`;
         urlPath = urlPath.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id'])));
 
         const response = await this.request({
@@ -1678,7 +1758,7 @@ export class PurchaseReturnsApi extends runtime.BaseAPI {
      * Запрос на получение списка всех Файлов данного Возврата поставщику.
      * Получить файлы возврата поставщику
      */
-    async getPurchaseReturnFilesRaw(requestParameters: GetPurchaseReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetProductFiles200Response>> {
+    async getPurchaseReturnFilesRaw(requestParameters: GetPurchaseReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<GetTaskFiles200Response>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1728,14 +1808,14 @@ export class PurchaseReturnsApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => GetProductFiles200ResponseFromJSON(jsonValue));
+        return new runtime.JSONApiResponse(response, (jsonValue) => GetTaskFiles200ResponseFromJSON(jsonValue));
     }
 
     /**
      * Запрос на получение списка всех Файлов данного Возврата поставщику.
      * Получить файлы возврата поставщику
      */
-    async getPurchaseReturnFiles(requestParameters: GetPurchaseReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetProductFiles200Response> {
+    async getPurchaseReturnFiles(requestParameters: GetPurchaseReturnFilesRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<GetTaskFiles200Response> {
         const response = await this.getPurchaseReturnFilesRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -2810,6 +2890,21 @@ export class PurchaseReturnsApi extends runtime.BaseAPI {
 
 }
 
+/**
+ * @export
+ */
+export const AddPurchaseReturnFileAcceptEnum = {
+    ApplicationJson: 'application/json',
+    ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
+} as const;
+export type AddPurchaseReturnFileAcceptEnum = typeof AddPurchaseReturnFileAcceptEnum[keyof typeof AddPurchaseReturnFileAcceptEnum];
+/**
+ * @export
+ */
+export const AddPurchaseReturnFileContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type AddPurchaseReturnFileContentTypeEnum = typeof AddPurchaseReturnFileContentTypeEnum[keyof typeof AddPurchaseReturnFileContentTypeEnum];
 /**
  * @export
  */

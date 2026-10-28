@@ -22,6 +22,7 @@ import {
 } from './Meta.js';
 
 import * as EntityWithMetaPolymorphicParent from './BatchResponseEntity.js';
+import * as EntityWithMetaPolymorphicAccount from './Account.js';
 import * as EntityWithMetaPolymorphicBundle from './Bundle.js';
 import * as EntityWithMetaPolymorphicBundleComponent from './BundleComponent.js';
 import * as EntityWithMetaPolymorphicCashIn from './CashIn.js';
@@ -32,6 +33,7 @@ import * as EntityWithMetaPolymorphicCommissionReportInReturnedPosition from './
 import * as EntityWithMetaPolymorphicCommissionReportOut from './CommissionReportOut.js';
 import * as EntityWithMetaPolymorphicCommissionReportOutPosition from './CommissionReportOutPosition.js';
 import * as EntityWithMetaPolymorphicConsignment from './Consignment.js';
+import * as EntityWithMetaPolymorphicContactPerson from './ContactPerson.js';
 import * as EntityWithMetaPolymorphicContract from './Contract.js';
 import * as EntityWithMetaPolymorphicCounterparty from './Counterparty.js';
 import * as EntityWithMetaPolymorphicCounterpartyAdjustment from './CounterpartyAdjustment.js';
@@ -53,8 +55,10 @@ import * as EntityWithMetaPolymorphicInventory from './Inventory.js';
 import * as EntityWithMetaPolymorphicInventoryPosition from './InventoryPosition.js';
 import * as EntityWithMetaPolymorphicLoss from './Loss.js';
 import * as EntityWithMetaPolymorphicLossPosition from './LossPosition.js';
+import * as EntityWithMetaPolymorphicStoreBalance from './StoreBalance.js';
 import * as EntityWithMetaPolymorphicMove from './Move.js';
 import * as EntityWithMetaPolymorphicMovePosition from './MovePosition.js';
+import * as EntityWithMetaPolymorphicNote from './Note.js';
 import * as EntityWithMetaPolymorphicOrganization from './Organization.js';
 import * as EntityWithMetaPolymorphicPaymentIn from './PaymentIn.js';
 import * as EntityWithMetaPolymorphicPaymentOut from './PaymentOut.js';
@@ -69,6 +73,11 @@ import * as EntityWithMetaPolymorphicProcessingOrder from './ProcessingOrder.js'
 import * as EntityWithMetaPolymorphicProcessingOrderPosition from './ProcessingOrderPosition.js';
 import * as EntityWithMetaPolymorphicProcessingPlan from './ProcessingPlan.js';
 import * as EntityWithMetaPolymorphicProcessingPlanFolder from './ProcessingPlanFolder.js';
+import * as EntityWithMetaPolymorphicProcessingPlanMaterial from './ProcessingPlanMaterial.js';
+import * as EntityWithMetaPolymorphicProcessingPlanProduct from './ProcessingPlanProduct.js';
+import * as EntityWithMetaPolymorphicProcessingPlanStage from './ProcessingPlanStage.js';
+import * as EntityWithMetaPolymorphicProcessingMaterial from './ProcessingMaterial.js';
+import * as EntityWithMetaPolymorphicProcessingProduct from './ProcessingProduct.js';
 import * as EntityWithMetaPolymorphicProcessingProcess from './ProcessingProcess.js';
 import * as EntityWithMetaPolymorphicProcessingProcessPosition from './ProcessingProcessPosition.js';
 import * as EntityWithMetaPolymorphicProcessingStage from './ProcessingStage.js';
@@ -148,6 +157,7 @@ export function EntityWithMetaFromJSONTyped(json: any, ignoreDiscriminator: bool
     if (!ignoreDiscriminator) {
         const discriminator = readEntityWithMetaPolymorphicDiscriminator(json);
         const converters: Record<string, (value: any) => any> = {
+            'account': EntityWithMetaPolymorphicAccount.AccountFromJSON,
             'bundle': EntityWithMetaPolymorphicBundle.BundleFromJSON,
             'bundlecomponent': EntityWithMetaPolymorphicBundleComponent.BundleComponentFromJSON,
             'cashin': EntityWithMetaPolymorphicCashIn.CashInFromJSON,
@@ -158,6 +168,7 @@ export function EntityWithMetaFromJSONTyped(json: any, ignoreDiscriminator: bool
             'commissionreportout': EntityWithMetaPolymorphicCommissionReportOut.CommissionReportOutFromJSON,
             'commissionreportoutposition': EntityWithMetaPolymorphicCommissionReportOutPosition.CommissionReportOutPositionFromJSON,
             'consignment': EntityWithMetaPolymorphicConsignment.ConsignmentFromJSON,
+            'contactperson': EntityWithMetaPolymorphicContactPerson.ContactPersonFromJSON,
             'contract': EntityWithMetaPolymorphicContract.ContractFromJSON,
             'counterparty': EntityWithMetaPolymorphicCounterparty.CounterpartyFromJSON,
             'counterpartyadjustment': EntityWithMetaPolymorphicCounterpartyAdjustment.CounterpartyAdjustmentFromJSON,
@@ -179,8 +190,10 @@ export function EntityWithMetaFromJSONTyped(json: any, ignoreDiscriminator: bool
             'inventoryposition': EntityWithMetaPolymorphicInventoryPosition.InventoryPositionFromJSON,
             'loss': EntityWithMetaPolymorphicLoss.LossFromJSON,
             'lossposition': EntityWithMetaPolymorphicLossPosition.LossPositionFromJSON,
+            'minimumstock': EntityWithMetaPolymorphicStoreBalance.StoreBalanceFromJSON,
             'move': EntityWithMetaPolymorphicMove.MoveFromJSON,
             'moveposition': EntityWithMetaPolymorphicMovePosition.MovePositionFromJSON,
+            'note': EntityWithMetaPolymorphicNote.NoteFromJSON,
             'organization': EntityWithMetaPolymorphicOrganization.OrganizationFromJSON,
             'paymentin': EntityWithMetaPolymorphicPaymentIn.PaymentInFromJSON,
             'paymentout': EntityWithMetaPolymorphicPaymentOut.PaymentOutFromJSON,
@@ -195,6 +208,11 @@ export function EntityWithMetaFromJSONTyped(json: any, ignoreDiscriminator: bool
             'processingorderposition': EntityWithMetaPolymorphicProcessingOrderPosition.ProcessingOrderPositionFromJSON,
             'processingplan': EntityWithMetaPolymorphicProcessingPlan.ProcessingPlanFromJSON,
             'processingplanfolder': EntityWithMetaPolymorphicProcessingPlanFolder.ProcessingPlanFolderFromJSON,
+            'processingplanmaterial': EntityWithMetaPolymorphicProcessingPlanMaterial.ProcessingPlanMaterialFromJSON,
+            'processingplanresult': EntityWithMetaPolymorphicProcessingPlanProduct.ProcessingPlanProductFromJSON,
+            'processingplanstages': EntityWithMetaPolymorphicProcessingPlanStage.ProcessingPlanStageFromJSON,
+            'processingpositionmaterial': EntityWithMetaPolymorphicProcessingMaterial.ProcessingMaterialFromJSON,
+            'processingpositionresult': EntityWithMetaPolymorphicProcessingProduct.ProcessingProductFromJSON,
             'processingprocess': EntityWithMetaPolymorphicProcessingProcess.ProcessingProcessFromJSON,
             'processingprocessposition': EntityWithMetaPolymorphicProcessingProcessPosition.ProcessingProcessPositionFromJSON,
             'processingstage': EntityWithMetaPolymorphicProcessingStage.ProcessingStageFromJSON,
@@ -249,6 +267,7 @@ export function EntityWithMetaToJSONTyped(value?: EntityWithMeta | null, ignoreD
     if (!ignoreDiscriminator) {
         const discriminator = readEntityWithMetaPolymorphicDiscriminator(value);
         const converters: Record<string, (item: any) => any> = {
+            'account': EntityWithMetaPolymorphicAccount.AccountToJSON,
             'bundle': EntityWithMetaPolymorphicBundle.BundleToJSON,
             'bundlecomponent': EntityWithMetaPolymorphicBundleComponent.BundleComponentToJSON,
             'cashin': EntityWithMetaPolymorphicCashIn.CashInToJSON,
@@ -259,6 +278,7 @@ export function EntityWithMetaToJSONTyped(value?: EntityWithMeta | null, ignoreD
             'commissionreportout': EntityWithMetaPolymorphicCommissionReportOut.CommissionReportOutToJSON,
             'commissionreportoutposition': EntityWithMetaPolymorphicCommissionReportOutPosition.CommissionReportOutPositionToJSON,
             'consignment': EntityWithMetaPolymorphicConsignment.ConsignmentToJSON,
+            'contactperson': EntityWithMetaPolymorphicContactPerson.ContactPersonToJSON,
             'contract': EntityWithMetaPolymorphicContract.ContractToJSON,
             'counterparty': EntityWithMetaPolymorphicCounterparty.CounterpartyToJSON,
             'counterpartyadjustment': EntityWithMetaPolymorphicCounterpartyAdjustment.CounterpartyAdjustmentToJSON,
@@ -280,8 +300,10 @@ export function EntityWithMetaToJSONTyped(value?: EntityWithMeta | null, ignoreD
             'inventoryposition': EntityWithMetaPolymorphicInventoryPosition.InventoryPositionToJSON,
             'loss': EntityWithMetaPolymorphicLoss.LossToJSON,
             'lossposition': EntityWithMetaPolymorphicLossPosition.LossPositionToJSON,
+            'minimumstock': EntityWithMetaPolymorphicStoreBalance.StoreBalanceToJSON,
             'move': EntityWithMetaPolymorphicMove.MoveToJSON,
             'moveposition': EntityWithMetaPolymorphicMovePosition.MovePositionToJSON,
+            'note': EntityWithMetaPolymorphicNote.NoteToJSON,
             'organization': EntityWithMetaPolymorphicOrganization.OrganizationToJSON,
             'paymentin': EntityWithMetaPolymorphicPaymentIn.PaymentInToJSON,
             'paymentout': EntityWithMetaPolymorphicPaymentOut.PaymentOutToJSON,
@@ -296,6 +318,11 @@ export function EntityWithMetaToJSONTyped(value?: EntityWithMeta | null, ignoreD
             'processingorderposition': EntityWithMetaPolymorphicProcessingOrderPosition.ProcessingOrderPositionToJSON,
             'processingplan': EntityWithMetaPolymorphicProcessingPlan.ProcessingPlanToJSON,
             'processingplanfolder': EntityWithMetaPolymorphicProcessingPlanFolder.ProcessingPlanFolderToJSON,
+            'processingplanmaterial': EntityWithMetaPolymorphicProcessingPlanMaterial.ProcessingPlanMaterialToJSON,
+            'processingplanresult': EntityWithMetaPolymorphicProcessingPlanProduct.ProcessingPlanProductToJSON,
+            'processingplanstages': EntityWithMetaPolymorphicProcessingPlanStage.ProcessingPlanStageToJSON,
+            'processingpositionmaterial': EntityWithMetaPolymorphicProcessingMaterial.ProcessingMaterialToJSON,
+            'processingpositionresult': EntityWithMetaPolymorphicProcessingProduct.ProcessingProductToJSON,
             'processingprocess': EntityWithMetaPolymorphicProcessingProcess.ProcessingProcessToJSON,
             'processingprocessposition': EntityWithMetaPolymorphicProcessingProcessPosition.ProcessingProcessPositionToJSON,
             'processingstage': EntityWithMetaPolymorphicProcessingStage.ProcessingStageToJSON,

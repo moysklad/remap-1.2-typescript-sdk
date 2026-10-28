@@ -28,12 +28,13 @@ import {
     CounterpartyToJSONTyped,
 } from './Counterparty.js';
 
+import * as ContactPersonPolymorphicParent from './EntityWithMeta.js';
 /**
  * Контактные лица Контрагентов
  * @export
  * @interface ContactPerson
  */
-export interface ContactPerson {
+export interface ContactPersonOwn {
     /**
      * 
      * @type {Meta}
@@ -101,6 +102,7 @@ export interface ContactPerson {
      */
     agent?: Counterparty;
 }
+export type ContactPerson = ContactPersonOwn & ContactPersonPolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -119,6 +121,7 @@ export function ContactPersonFromJSONTyped(json: any, ignoreDiscriminator: boole
         return json;
     }
     return {
+        ...ContactPersonPolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -142,6 +145,7 @@ export function ContactPersonToJSONTyped(value?: Omit<ContactPerson, 'id'|'accou
         return value;
     }
     return {
+        ...ContactPersonPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'name': value['name'],
         'description': value['description'],
