@@ -99,3 +99,6 @@ export function CustomRoleListToJSONTyped(value?: CustomRoleList | null, ignoreD
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CustomRoleListEntityType: string | undefined = undefined;
+

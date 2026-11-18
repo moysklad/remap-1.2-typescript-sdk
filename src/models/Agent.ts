@@ -113,3 +113,6 @@ export function AgentToJSONTyped(value?: Omit<Agent, 'id'> | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AgentEntityType: string | undefined = undefined;
+

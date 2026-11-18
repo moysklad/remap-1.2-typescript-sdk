@@ -99,3 +99,6 @@ export function SalePlatformListToJSONTyped(value?: SalePlatformList | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SalePlatformListEntityType: string | undefined = undefined;
+

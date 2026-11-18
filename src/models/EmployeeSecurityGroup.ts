@@ -85,3 +85,6 @@ export function EmployeeSecurityGroupToJSONTyped(value?: EmployeeSecurityGroup |
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EmployeeSecurityGroupEntityType: string | undefined = undefined;
+

@@ -123,3 +123,6 @@ export function ImageToJSONTyped(value?: Omit<Image, 'size'|'updated'> | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ImageEntityType: string | undefined = undefined;
+

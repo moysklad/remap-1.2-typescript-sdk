@@ -92,3 +92,6 @@ export function ReportMoneyByAccountToJSONTyped(value?: ReportMoneyByAccount | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportMoneyByAccountEntityType: string | undefined = undefined;
+

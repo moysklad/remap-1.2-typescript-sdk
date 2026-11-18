@@ -99,3 +99,6 @@ export function ProcessingPlanFolderListToJSONTyped(value?: ProcessingPlanFolder
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingPlanFolderListEntityType: string | undefined = undefined;
+

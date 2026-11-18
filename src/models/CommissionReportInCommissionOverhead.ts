@@ -61,3 +61,6 @@ export function CommissionReportInCommissionOverheadToJSONTyped(value?: Commissi
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CommissionReportInCommissionOverheadEntityType: string | undefined = undefined;
+

@@ -99,3 +99,6 @@ export function CommissionReportInPositionListToJSONTyped(value?: CommissionRepo
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CommissionReportInPositionListEntityType: string | undefined = undefined;
+

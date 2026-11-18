@@ -52,7 +52,7 @@ export interface AttributeProjectEntity extends AttributeAbstract {
      * @type {Project}
      * @memberof AttributeProjectEntity
      */
-    value?: Project;
+    value?: Project | null;
 }
 
 
@@ -109,4 +109,7 @@ export function AttributeProjectEntityToJSONTyped(value?: AttributeProjectEntity
         'value': ProjectToJSON(value['value']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeProjectEntityEntityType: string | undefined = undefined;
 

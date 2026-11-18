@@ -150,3 +150,6 @@ export function InternalOrderPositionToJSONTyped(value?: Omit<InternalOrderPosit
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const InternalOrderPositionEntityType: string | undefined = 'internalorderposition';
+

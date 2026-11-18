@@ -20,13 +20,6 @@ import {
     MetaToJSON,
     MetaToJSONTyped,
 } from './Meta.js';
-import type { DiscountAssortmentItem } from './DiscountAssortmentItem.js';
-import {
-    DiscountAssortmentItemFromJSON,
-    DiscountAssortmentItemFromJSONTyped,
-    DiscountAssortmentItemToJSON,
-    DiscountAssortmentItemToJSONTyped,
-} from './DiscountAssortmentItem.js';
 
 import * as DiscountAbstractPolymorphicAccumulationDiscount from './AccumulationDiscount.js';
 import * as DiscountAbstractPolymorphicPersonalDiscount from './PersonalDiscount.js';
@@ -87,12 +80,6 @@ export interface DiscountAbstract {
      * @memberof DiscountAbstract
      */
     allProducts?: boolean;
-    /**
-     * Массив метаданных товаров, услуг и модификаций
-     * @type {Array<DiscountAssortmentItem>}
-     * @memberof DiscountAbstract
-     */
-    assortment?: Array<DiscountAssortmentItem> | null;
 }
 
 
@@ -150,7 +137,6 @@ export function DiscountAbstractFromJSONTyped(json: any, ignoreDiscriminator: bo
         'allAgents': json['allAgents'] == null ? undefined : json['allAgents'],
         'agentTags': json['agentTags'] == null ? undefined : json['agentTags'],
         'allProducts': json['allProducts'] == null ? undefined : json['allProducts'],
-        'assortment': json['assortment'] == null ? undefined : ((json['assortment'] as Array<any>).map(DiscountAssortmentItemFromJSON)),
     };
 }
 
@@ -185,7 +171,9 @@ export function DiscountAbstractToJSONTyped(value?: Omit<DiscountAbstract, 'id'|
         'allAgents': value['allAgents'],
         'agentTags': value['agentTags'],
         'allProducts': value['allProducts'],
-        'assortment': value['assortment'] == null ? undefined : ((value['assortment'] as Array<any>).map(DiscountAssortmentItemToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const DiscountAbstractEntityType: string | undefined = undefined;
 

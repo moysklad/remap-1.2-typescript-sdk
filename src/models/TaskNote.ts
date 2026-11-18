@@ -147,3 +147,6 @@ export function TaskNoteToJSONTyped(value?: Omit<TaskNote, 'id'|'accountId'|'mom
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const TaskNoteEntityType: string | undefined = 'tasknote';
+

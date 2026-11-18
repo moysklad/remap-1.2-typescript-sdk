@@ -184,3 +184,6 @@ export function PurchaseReturnPositionToJSONTyped(value?: Omit<PurchaseReturnPos
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PurchaseReturnPositionEntityType: string | undefined = 'purchasereturnposition';
+

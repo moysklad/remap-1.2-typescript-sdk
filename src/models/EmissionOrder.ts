@@ -268,3 +268,6 @@ export function EmissionOrderToJSONTyped(value?: Omit<EmissionOrder, 'id'|'accou
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EmissionOrderEntityType: string | undefined = 'emissionorder';
+

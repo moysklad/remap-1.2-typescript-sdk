@@ -17,6 +17,8 @@ import * as runtime from '../runtime.js';
 import type {
   AttributeMetaInfo,
   AttributeMetaInfoList,
+  BatchDeleteErrorResponse,
+  BatchEntityErrorResponse,
   BatchResponseEntity,
   DeleteRowResult,
   DocumentMetadata,
@@ -33,6 +35,10 @@ import {
     AttributeMetaInfoToJSON,
     AttributeMetaInfoListFromJSON,
     AttributeMetaInfoListToJSON,
+    BatchDeleteErrorResponseFromJSON,
+    BatchDeleteErrorResponseToJSON,
+    BatchEntityErrorResponseFromJSON,
+    BatchEntityErrorResponseToJSON,
     BatchResponseEntityFromJSON,
     BatchResponseEntityToJSON,
     DeleteRowResultFromJSON,
@@ -207,6 +213,7 @@ export interface MoveRetailDrawerCashOutToTrashRequest {
     id: string;
     accept?: MoveRetailDrawerCashOutToTrashAcceptEnum;
     acceptEncoding?: string;
+    contentType?: MoveRetailDrawerCashOutToTrashContentTypeEnum;
 }
 
 export interface UpdateRetailDrawerCashOutRequest {
@@ -265,15 +272,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -297,7 +335,30 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: FileUploadToJSON(requestParameters['fileUpload']),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('any') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('any') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse<any>(response);
     }
@@ -337,15 +398,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -369,7 +461,30 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['fileUpload']!.map(FileUploadToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('any') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('any') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse<any>(response);
     }
@@ -405,15 +520,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -471,15 +617,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -502,7 +679,30 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['retailDrawerCashOut']!.map(RetailDrawerCashOutToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('BatchResponseEntity') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('BatchResponseEntity') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
     }
@@ -533,15 +733,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -595,15 +826,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -657,15 +919,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -688,7 +981,30 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['state']!.map(StateToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('StateRowResult') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('StateRowResult') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(StateRowResultFromJSON));
     }
@@ -717,11 +1033,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('DELETE') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -774,15 +1118,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -805,7 +1180,30 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['retailDrawerCashOut']!.map(RetailDrawerCashOutToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('DeleteRowResult') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('DeleteRowResult') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(DeleteRowResultFromJSON));
     }
@@ -842,11 +1240,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('DELETE') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -899,11 +1325,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('DELETE') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -954,11 +1408,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('DELETE') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1013,11 +1495,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1077,11 +1587,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1148,11 +1686,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1214,11 +1780,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1266,11 +1860,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1322,11 +1944,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1377,11 +2027,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1433,11 +2111,39 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1484,15 +2190,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1544,11 +2281,50 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('POST') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1612,15 +2388,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1682,15 +2489,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1752,15 +2590,46 @@ export class RetailDrawerCashOutsApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -2038,6 +2907,13 @@ export const MoveRetailDrawerCashOutToTrashAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type MoveRetailDrawerCashOutToTrashAcceptEnum = typeof MoveRetailDrawerCashOutToTrashAcceptEnum[keyof typeof MoveRetailDrawerCashOutToTrashAcceptEnum];
+/**
+ * @export
+ */
+export const MoveRetailDrawerCashOutToTrashContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type MoveRetailDrawerCashOutToTrashContentTypeEnum = typeof MoveRetailDrawerCashOutToTrashContentTypeEnum[keyof typeof MoveRetailDrawerCashOutToTrashContentTypeEnum];
 /**
  * @export
  */

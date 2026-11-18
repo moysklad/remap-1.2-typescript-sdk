@@ -125,7 +125,7 @@ export interface ProcessingPlanFolderOwn {
      * @type {ProcessingPlanFolder}
      * @memberof ProcessingPlanFolder
      */
-    processingplanfolder?: ProcessingPlanFolder | null;
+    parent?: ProcessingPlanFolder | null;
 }
 export type ProcessingPlanFolder = ProcessingPlanFolderOwn & ProcessingPlanFolderPolymorphicParent.EntityWithMeta;
 
@@ -160,7 +160,7 @@ export function ProcessingPlanFolderFromJSONTyped(json: any, ignoreDiscriminator
         'updated': json['updated'] == null ? undefined : json['updated'],
         'group': json['group'] == null ? undefined : GroupFromJSON(json['group']),
         'owner': json['owner'] == null ? undefined : EmployeeFromJSON(json['owner']),
-        'processingplanfolder': json['processingplanfolder'] == null ? undefined : ProcessingPlanFolderFromJSON(json['processingplanfolder']),
+        'parent': json['parent'] == null ? undefined : ProcessingPlanFolderFromJSON(json['parent']),
     };
 }
 
@@ -183,7 +183,10 @@ export function ProcessingPlanFolderToJSONTyped(value?: Omit<ProcessingPlanFolde
         'shared': value['shared'],
         'group': GroupToJSON(value['group']),
         'owner': EmployeeToJSON(value['owner']),
-        'processingplanfolder': ProcessingPlanFolderToJSON(value['processingplanfolder']),
+        'parent': ProcessingPlanFolderToJSON(value['parent']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingPlanFolderEntityType: string | undefined = 'processingplanfolder';
 

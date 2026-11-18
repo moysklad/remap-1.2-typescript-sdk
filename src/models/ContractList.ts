@@ -99,3 +99,6 @@ export function ContractListToJSONTyped(value?: ContractList | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ContractListEntityType: string | undefined = undefined;
+

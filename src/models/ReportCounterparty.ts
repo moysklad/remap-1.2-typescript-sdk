@@ -196,3 +196,6 @@ export function ReportCounterpartyToJSONTyped(value?: ReportCounterparty | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportCounterpartyEntityType: string | undefined = undefined;
+

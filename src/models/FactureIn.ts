@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { FactureInPayment } from './FactureInPayment.js';
+import {
+    FactureInPaymentFromJSON,
+    FactureInPaymentFromJSONTyped,
+    FactureInPaymentToJSON,
+    FactureInPaymentToJSONTyped,
+} from './FactureInPayment.js';
 import type { Agent } from './Agent.js';
 import {
     AgentFromJSON,
@@ -83,13 +90,6 @@ import {
     SupplyToJSON,
     SupplyToJSONTyped,
 } from './Supply.js';
-import type { PaymentOut } from './PaymentOut.js';
-import {
-    PaymentOutFromJSON,
-    PaymentOutFromJSONTyped,
-    PaymentOutToJSON,
-    PaymentOutToJSONTyped,
-} from './PaymentOut.js';
 import type { Contract } from './Contract.js';
 import {
     ContractFromJSON,
@@ -98,12 +98,13 @@ import {
     ContractToJSONTyped,
 } from './Contract.js';
 
+import * as FactureInPolymorphicParent from './EntityWithMeta.js';
 /**
  * Счет-фактура полученный (facturein)
  * @export
  * @interface FactureIn
  */
-export interface FactureIn {
+export interface FactureInOwn {
     /**
      * 
      * @type {Meta}
@@ -269,10 +270,10 @@ export interface FactureIn {
     supplies?: Array<Supply> | null;
     /**
      * Массив ссылок на связанные исходящие платежи
-     * @type {Array<PaymentOut>}
+     * @type {Array<FactureInPayment>}
      * @memberof FactureIn
      */
-    payments?: Array<PaymentOut> | null;
+    payments?: Array<FactureInPayment> | null;
     /**
      * Входящий номер
      * @type {string}
@@ -286,6 +287,7 @@ export interface FactureIn {
      */
     incomingDate?: string | null;
 }
+export type FactureIn = FactureInOwn & FactureInPolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -304,6 +306,7 @@ export function FactureInFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         return json;
     }
     return {
+        ...FactureInPolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -331,7 +334,7 @@ export function FactureInFromJSONTyped(json: any, ignoreDiscriminator: boolean):
         'syncId': json['syncId'] == null ? undefined : json['syncId'],
         'updated': json['updated'] == null ? undefined : json['updated'],
         'supplies': json['supplies'] == null ? undefined : ((json['supplies'] as Array<any>).map(SupplyFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(PaymentOutFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(FactureInPaymentFromJSON)),
         'incomingNumber': json['incomingNumber'] == null ? undefined : json['incomingNumber'],
         'incomingDate': json['incomingDate'] == null ? undefined : json['incomingDate'],
     };
@@ -346,6 +349,7 @@ export function FactureInToJSONTyped(value?: Omit<FactureIn, 'id'|'accountId'|'c
         return value;
     }
     return {
+        ...FactureInPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'agent': AgentToJSON(value['agent']),
         'applicable': value['applicable'],
@@ -365,9 +369,12 @@ export function FactureInToJSONTyped(value?: Omit<FactureIn, 'id'|'accountId'|'c
         'state': StateToJSON(value['state']),
         'syncId': value['syncId'],
         'supplies': value['supplies'] == null ? undefined : ((value['supplies'] as Array<any>).map(SupplyToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(PaymentOutToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(FactureInPaymentToJSON)),
         'incomingNumber': value['incomingNumber'],
         'incomingDate': value['incomingDate'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FactureInEntityType: string | undefined = 'facturein';
 

@@ -99,3 +99,6 @@ export function ReportTurnoverListToJSONTyped(value?: ReportTurnoverList | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportTurnoverListEntityType: string | undefined = undefined;
+

@@ -96,3 +96,6 @@ export function NotificationTaskNewCommentToJSONTyped(value?: NotificationTaskNe
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationTaskNewCommentEntityType: string | undefined = undefined;
+

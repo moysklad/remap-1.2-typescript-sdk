@@ -117,3 +117,6 @@ export function EmissionOrderPositionToJSONTyped(value?: Omit<EmissionOrderPosit
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EmissionOrderPositionEntityType: string | undefined = 'emissionorderposition';
+

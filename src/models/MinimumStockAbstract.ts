@@ -14,9 +14,9 @@
 
 import { mapValues } from '../runtime.js';
 
-import { type MinimumStockAllWarehouseSame, MinimumStockAllWarehouseSameFromJSONTyped, MinimumStockAllWarehouseSameToJSON, MinimumStockAllWarehouseSameToJSONTyped } from './MinimumStockAllWarehouseSame.js';
-import { type MinimumStockAllWarehouseSum, MinimumStockAllWarehouseSumFromJSONTyped, MinimumStockAllWarehouseSumToJSON, MinimumStockAllWarehouseSumToJSONTyped } from './MinimumStockAllWarehouseSum.js';
-import { type MinimumStockWarehouseVaried, MinimumStockWarehouseVariedFromJSONTyped, MinimumStockWarehouseVariedToJSON, MinimumStockWarehouseVariedToJSONTyped } from './MinimumStockWarehouseVaried.js';
+import * as MinimumStockAbstractDiscriminatorALL_WAREHOUSE_SAME from './MinimumStockAllWarehouseSame.js';
+import * as MinimumStockAbstractDiscriminatorALL_WAREHOUSE_SUM from './MinimumStockAllWarehouseSum.js';
+import * as MinimumStockAbstractDiscriminatorWAREHOUSE_VARIED from './MinimumStockWarehouseVaried.js';
 /**
  * 
  * @export
@@ -67,13 +67,13 @@ export function MinimumStockAbstractFromJSONTyped(json: any, ignoreDiscriminator
     }
     if (!ignoreDiscriminator) {
         if (json['type'] === 'ALL_WAREHOUSE_SAME') {
-            return MinimumStockAllWarehouseSameFromJSONTyped(json, ignoreDiscriminator);
+            return MinimumStockAbstractDiscriminatorALL_WAREHOUSE_SAME.MinimumStockAllWarehouseSameFromJSONTyped(json, true);
         }
         if (json['type'] === 'ALL_WAREHOUSE_SUM') {
-            return MinimumStockAllWarehouseSumFromJSONTyped(json, ignoreDiscriminator);
+            return MinimumStockAbstractDiscriminatorALL_WAREHOUSE_SUM.MinimumStockAllWarehouseSumFromJSONTyped(json, true);
         }
         if (json['type'] === 'WAREHOUSE_VARIED') {
-            return MinimumStockWarehouseVariedFromJSONTyped(json, ignoreDiscriminator);
+            return MinimumStockAbstractDiscriminatorWAREHOUSE_VARIED.MinimumStockWarehouseVariedFromJSONTyped(json, true);
         }
     }
     return {
@@ -93,11 +93,11 @@ export function MinimumStockAbstractToJSONTyped(value?: Omit<MinimumStockAbstrac
     if (!ignoreDiscriminator) {
         switch (value['type']) {
             case 'ALL_WAREHOUSE_SAME':
-                return MinimumStockAllWarehouseSameToJSONTyped(value as MinimumStockAllWarehouseSame, ignoreDiscriminator);
+                return MinimumStockAbstractDiscriminatorALL_WAREHOUSE_SAME.MinimumStockAllWarehouseSameToJSONTyped(value as MinimumStockAbstractDiscriminatorALL_WAREHOUSE_SAME.MinimumStockAllWarehouseSame, true);
             case 'ALL_WAREHOUSE_SUM':
-                return MinimumStockAllWarehouseSumToJSONTyped(value as MinimumStockAllWarehouseSum, ignoreDiscriminator);
+                return MinimumStockAbstractDiscriminatorALL_WAREHOUSE_SUM.MinimumStockAllWarehouseSumToJSONTyped(value as MinimumStockAbstractDiscriminatorALL_WAREHOUSE_SUM.MinimumStockAllWarehouseSum, true);
             case 'WAREHOUSE_VARIED':
-                return MinimumStockWarehouseVariedToJSONTyped(value as MinimumStockWarehouseVaried, ignoreDiscriminator);
+                return MinimumStockAbstractDiscriminatorWAREHOUSE_VARIED.MinimumStockWarehouseVariedToJSONTyped(value as MinimumStockAbstractDiscriminatorWAREHOUSE_VARIED.MinimumStockWarehouseVaried, true);
             default:
                 return value;
         }
@@ -106,4 +106,7 @@ export function MinimumStockAbstractToJSONTyped(value?: Omit<MinimumStockAbstrac
         'inherited': value['inherited'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MinimumStockAbstractEntityType: string | undefined = undefined;
 

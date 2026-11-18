@@ -116,3 +116,6 @@ export function AppChangePermissionsToJSONTyped(value?: Omit<AppChangePermission
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AppChangePermissionsEntityType: string | undefined = undefined;
+

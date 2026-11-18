@@ -162,3 +162,6 @@ export function CompanySettingsToJSONTyped(value?: Omit<CompanySettings, 'accoun
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CompanySettingsEntityType: string | undefined = undefined;
+

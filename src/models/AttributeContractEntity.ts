@@ -52,7 +52,7 @@ export interface AttributeContractEntity extends AttributeAbstract {
      * @type {Contract}
      * @memberof AttributeContractEntity
      */
-    value?: Contract;
+    value?: Contract | null;
 }
 
 
@@ -109,4 +109,7 @@ export function AttributeContractEntityToJSONTyped(value?: AttributeContractEnti
         'value': ContractToJSON(value['value']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeContractEntityEntityType: string | undefined = undefined;
 

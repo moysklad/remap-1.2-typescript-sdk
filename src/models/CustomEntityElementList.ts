@@ -99,3 +99,6 @@ export function CustomEntityElementListToJSONTyped(value?: CustomEntityElementLi
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CustomEntityElementListEntityType: string | undefined = undefined;
+

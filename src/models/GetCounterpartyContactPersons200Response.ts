@@ -84,3 +84,6 @@ export function GetCounterpartyContactPersons200ResponseToJSONTyped(value?: GetC
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const GetCounterpartyContactPersons200ResponseEntityType: string | undefined = undefined;
+

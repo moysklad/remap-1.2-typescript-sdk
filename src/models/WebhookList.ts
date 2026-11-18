@@ -99,3 +99,6 @@ export function WebhookListToJSONTyped(value?: WebhookList | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const WebhookListEntityType: string | undefined = undefined;
+

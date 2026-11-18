@@ -359,3 +359,6 @@ export function EnterToJSONTyped(value?: Omit<Enter, 'id'|'accountId'|'created'|
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EnterEntityType: string | undefined = 'enter';
+

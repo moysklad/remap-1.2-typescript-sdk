@@ -52,7 +52,7 @@ export interface AttributeCounterpartyEntity extends AttributeAbstract {
      * @type {Agent}
      * @memberof AttributeCounterpartyEntity
      */
-    value?: Agent;
+    value?: Agent | null;
 }
 
 
@@ -60,7 +60,8 @@ export interface AttributeCounterpartyEntity extends AttributeAbstract {
  * @export
  */
 export const AttributeCounterpartyEntityTypeEnum = {
-    Counterparty: 'counterparty'
+    Counterparty: 'counterparty',
+    Organization: 'organization'
 } as const;
 export type AttributeCounterpartyEntityTypeEnum = typeof AttributeCounterpartyEntityTypeEnum[keyof typeof AttributeCounterpartyEntityTypeEnum];
 
@@ -109,4 +110,7 @@ export function AttributeCounterpartyEntityToJSONTyped(value?: AttributeCounterp
         'value': AgentToJSON(value['value']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeCounterpartyEntityEntityType: string | undefined = undefined;
 

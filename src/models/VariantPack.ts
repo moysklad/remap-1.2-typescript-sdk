@@ -91,3 +91,6 @@ export function VariantPackToJSONTyped(value?: Omit<VariantPack, 'id'> | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const VariantPackEntityType: string | undefined = undefined;
+

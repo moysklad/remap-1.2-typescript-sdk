@@ -85,3 +85,6 @@ export function ProductAlcoholicToJSONTyped(value?: ProductAlcoholic | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProductAlcoholicEntityType: string | undefined = undefined;
+

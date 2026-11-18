@@ -99,3 +99,6 @@ export function SalesReturnPositionListToJSONTyped(value?: SalesReturnPositionLi
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SalesReturnPositionListEntityType: string | undefined = undefined;
+

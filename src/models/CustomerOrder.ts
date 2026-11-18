@@ -48,6 +48,13 @@ import {
     MetaToJSON,
     MetaToJSONTyped,
 } from './Meta.js';
+import type { CustomerOrderPayment } from './CustomerOrderPayment.js';
+import {
+    CustomerOrderPaymentFromJSON,
+    CustomerOrderPaymentFromJSONTyped,
+    CustomerOrderPaymentToJSON,
+    CustomerOrderPaymentToJSONTyped,
+} from './CustomerOrderPayment.js';
 import type { Organization } from './Organization.js';
 import {
     OrganizationFromJSON,
@@ -111,13 +118,6 @@ import {
     ProjectToJSON,
     ProjectToJSONTyped,
 } from './Project.js';
-import type { RetailShiftPaymentsInner } from './RetailShiftPaymentsInner.js';
-import {
-    RetailShiftPaymentsInnerFromJSON,
-    RetailShiftPaymentsInnerFromJSONTyped,
-    RetailShiftPaymentsInnerToJSON,
-    RetailShiftPaymentsInnerToJSONTyped,
-} from './RetailShiftPaymentsInner.js';
 import type { Employee } from './Employee.js';
 import {
     EmployeeFromJSON,
@@ -454,10 +454,10 @@ export interface CustomerOrderOwn {
     demands?: Array<Demand> | null;
     /**
      * Массив ссылок на связанные платежи
-     * @type {Array<RetailShiftPaymentsInner>}
+     * @type {Array<CustomerOrderPayment>}
      * @memberof CustomerOrder
      */
-    payments?: Array<RetailShiftPaymentsInner> | null;
+    payments?: Array<CustomerOrderPayment> | null;
     /**
      * Массив ссылок на связанные предоплаты
      * @type {Array<Prepayment>}
@@ -548,7 +548,7 @@ export function CustomerOrderFromJSONTyped(json: any, ignoreDiscriminator: boole
         'shipmentAddressFull': json['shipmentAddressFull'] == null ? undefined : AddressFromJSON(json['shipmentAddressFull']),
         'invoicesOut': json['invoicesOut'] == null ? undefined : ((json['invoicesOut'] as Array<any>).map(InvoiceOutFromJSON)),
         'demands': json['demands'] == null ? undefined : ((json['demands'] as Array<any>).map(DemandFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(RetailShiftPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(CustomerOrderPaymentFromJSON)),
         'prepayments': json['prepayments'] == null ? undefined : ((json['prepayments'] as Array<any>).map(PrepaymentFromJSON)),
         'purchaseOrders': json['purchaseOrders'] == null ? undefined : ((json['purchaseOrders'] as Array<any>).map(PurchaseOrderFromJSON)),
         'moves': json['moves'] == null ? undefined : ((json['moves'] as Array<any>).map(MoveFromJSON)),
@@ -598,11 +598,14 @@ export function CustomerOrderToJSONTyped(value?: Omit<CustomerOrder, 'id'|'accou
         'shipmentAddressFull': AddressToJSON(value['shipmentAddressFull']),
         'invoicesOut': value['invoicesOut'] == null ? undefined : ((value['invoicesOut'] as Array<any>).map(InvoiceOutToJSON)),
         'demands': value['demands'] == null ? undefined : ((value['demands'] as Array<any>).map(DemandToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(RetailShiftPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(CustomerOrderPaymentToJSON)),
         'prepayments': value['prepayments'] == null ? undefined : ((value['prepayments'] as Array<any>).map(PrepaymentToJSON)),
         'purchaseOrders': value['purchaseOrders'] == null ? undefined : ((value['purchaseOrders'] as Array<any>).map(PurchaseOrderToJSON)),
         'moves': value['moves'] == null ? undefined : ((value['moves'] as Array<any>).map(MoveToJSON)),
         'productionTasks': value['productionTasks'] == null ? undefined : ((value['productionTasks'] as Array<any>).map(ProductionTaskToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CustomerOrderEntityType: string | undefined = 'customerorder';
 

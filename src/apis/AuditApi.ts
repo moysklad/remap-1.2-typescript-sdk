@@ -91,11 +91,39 @@ export class AuditApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -154,11 +182,39 @@ export class AuditApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -204,11 +260,39 @@ export class AuditApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -276,11 +360,39 @@ export class AuditApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {

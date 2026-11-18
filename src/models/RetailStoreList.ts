@@ -99,3 +99,6 @@ export function RetailStoreListToJSONTyped(value?: RetailStoreList | null, ignor
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreListEntityType: string | undefined = undefined;
+

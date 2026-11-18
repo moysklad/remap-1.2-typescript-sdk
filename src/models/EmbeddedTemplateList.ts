@@ -99,3 +99,6 @@ export function EmbeddedTemplateListToJSONTyped(value?: EmbeddedTemplateList | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EmbeddedTemplateListEntityType: string | undefined = undefined;
+

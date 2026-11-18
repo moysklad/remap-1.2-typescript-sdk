@@ -179,3 +179,6 @@ export function ProcessingProcessToJSONTyped(value?: Omit<ProcessingProcess, 'id
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingProcessEntityType: string | undefined = 'processingprocess';
+

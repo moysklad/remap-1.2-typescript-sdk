@@ -21,21 +21,22 @@ import {
     MetaToJSONTyped,
 } from './Meta.js';
 
-import { type AttributeBool, AttributeBoolFromJSONTyped, AttributeBoolToJSON, AttributeBoolToJSONTyped } from './AttributeBool.js';
-import { type AttributeContractEntity, AttributeContractEntityFromJSONTyped, AttributeContractEntityToJSON, AttributeContractEntityToJSONTyped } from './AttributeContractEntity.js';
-import { type AttributeCounterpartyEntity, AttributeCounterpartyEntityFromJSONTyped, AttributeCounterpartyEntityToJSON, AttributeCounterpartyEntityToJSONTyped } from './AttributeCounterpartyEntity.js';
-import { type AttributeCustomEntity, AttributeCustomEntityFromJSONTyped, AttributeCustomEntityToJSON, AttributeCustomEntityToJSONTyped } from './AttributeCustomEntity.js';
-import { type AttributeDouble, AttributeDoubleFromJSONTyped, AttributeDoubleToJSON, AttributeDoubleToJSONTyped } from './AttributeDouble.js';
-import { type AttributeEmployeeEntity, AttributeEmployeeEntityFromJSONTyped, AttributeEmployeeEntityToJSON, AttributeEmployeeEntityToJSONTyped } from './AttributeEmployeeEntity.js';
-import { type AttributeFile, AttributeFileFromJSONTyped, AttributeFileToJSON, AttributeFileToJSONTyped } from './AttributeFile.js';
-import { type AttributeLink, AttributeLinkFromJSONTyped, AttributeLinkToJSON, AttributeLinkToJSONTyped } from './AttributeLink.js';
-import { type AttributeLong, AttributeLongFromJSONTyped, AttributeLongToJSON, AttributeLongToJSONTyped } from './AttributeLong.js';
-import { type AttributeProductEntity, AttributeProductEntityFromJSONTyped, AttributeProductEntityToJSON, AttributeProductEntityToJSONTyped } from './AttributeProductEntity.js';
-import { type AttributeProjectEntity, AttributeProjectEntityFromJSONTyped, AttributeProjectEntityToJSON, AttributeProjectEntityToJSONTyped } from './AttributeProjectEntity.js';
-import { type AttributeStoreEntity, AttributeStoreEntityFromJSONTyped, AttributeStoreEntityToJSON, AttributeStoreEntityToJSONTyped } from './AttributeStoreEntity.js';
-import { type AttributeString, AttributeStringFromJSONTyped, AttributeStringToJSON, AttributeStringToJSONTyped } from './AttributeString.js';
-import { type AttributeText, AttributeTextFromJSONTyped, AttributeTextToJSON, AttributeTextToJSONTyped } from './AttributeText.js';
-import { type AttributeDateTime, AttributeDateTimeFromJSONTyped, AttributeDateTimeToJSON, AttributeDateTimeToJSONTyped } from './AttributeDateTime.js';
+import * as AttributeAbstractDiscriminatorboolean from './AttributeBool.js';
+import * as AttributeAbstractDiscriminatorcontract from './AttributeContractEntity.js';
+import * as AttributeAbstractDiscriminatorcounterparty from './AttributeCounterpartyEntity.js';
+import * as AttributeAbstractDiscriminatorcustomentity from './AttributeCustomEntity.js';
+import * as AttributeAbstractDiscriminatordouble from './AttributeDouble.js';
+import * as AttributeAbstractDiscriminatoremployee from './AttributeEmployeeEntity.js';
+import * as AttributeAbstractDiscriminatorfile from './AttributeFile.js';
+import * as AttributeAbstractDiscriminatorlink from './AttributeLink.js';
+import * as AttributeAbstractDiscriminatorlong from './AttributeLong.js';
+import * as AttributeAbstractDiscriminatororganization from './AttributeCounterpartyEntity.js';
+import * as AttributeAbstractDiscriminatorproduct from './AttributeProductEntity.js';
+import * as AttributeAbstractDiscriminatorproject from './AttributeProjectEntity.js';
+import * as AttributeAbstractDiscriminatorstore from './AttributeStoreEntity.js';
+import * as AttributeAbstractDiscriminatorstring from './AttributeString.js';
+import * as AttributeAbstractDiscriminatortext from './AttributeText.js';
+import * as AttributeAbstractDiscriminatortime from './AttributeDateTime.js';
 /**
  * 
  * @export
@@ -87,49 +88,52 @@ export function AttributeAbstractFromJSONTyped(json: any, ignoreDiscriminator: b
     }
     if (!ignoreDiscriminator) {
         if (json['type'] === 'boolean') {
-            return AttributeBoolFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorboolean.AttributeBoolFromJSONTyped(json, true);
         }
         if (json['type'] === 'contract') {
-            return AttributeContractEntityFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorcontract.AttributeContractEntityFromJSONTyped(json, true);
         }
         if (json['type'] === 'counterparty') {
-            return AttributeCounterpartyEntityFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorcounterparty.AttributeCounterpartyEntityFromJSONTyped(json, true);
         }
         if (json['type'] === 'customentity') {
-            return AttributeCustomEntityFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorcustomentity.AttributeCustomEntityFromJSONTyped(json, true);
         }
         if (json['type'] === 'double') {
-            return AttributeDoubleFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatordouble.AttributeDoubleFromJSONTyped(json, true);
         }
         if (json['type'] === 'employee') {
-            return AttributeEmployeeEntityFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatoremployee.AttributeEmployeeEntityFromJSONTyped(json, true);
         }
         if (json['type'] === 'file') {
-            return AttributeFileFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorfile.AttributeFileFromJSONTyped(json, true);
         }
         if (json['type'] === 'link') {
-            return AttributeLinkFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorlink.AttributeLinkFromJSONTyped(json, true);
         }
         if (json['type'] === 'long') {
-            return AttributeLongFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorlong.AttributeLongFromJSONTyped(json, true);
+        }
+        if (json['type'] === 'organization') {
+            return AttributeAbstractDiscriminatororganization.AttributeCounterpartyEntityFromJSONTyped(json, true);
         }
         if (json['type'] === 'product') {
-            return AttributeProductEntityFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorproduct.AttributeProductEntityFromJSONTyped(json, true);
         }
         if (json['type'] === 'project') {
-            return AttributeProjectEntityFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorproject.AttributeProjectEntityFromJSONTyped(json, true);
         }
         if (json['type'] === 'store') {
-            return AttributeStoreEntityFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorstore.AttributeStoreEntityFromJSONTyped(json, true);
         }
         if (json['type'] === 'string') {
-            return AttributeStringFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatorstring.AttributeStringFromJSONTyped(json, true);
         }
         if (json['type'] === 'text') {
-            return AttributeTextFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatortext.AttributeTextFromJSONTyped(json, true);
         }
         if (json['type'] === 'time') {
-            return AttributeDateTimeFromJSONTyped(json, ignoreDiscriminator);
+            return AttributeAbstractDiscriminatortime.AttributeDateTimeFromJSONTyped(json, true);
         }
     }
     return {
@@ -151,35 +155,37 @@ export function AttributeAbstractToJSONTyped(value?: AttributeAbstract | null, i
     if (!ignoreDiscriminator) {
         switch (value['type']) {
             case 'boolean':
-                return AttributeBoolToJSONTyped(value as AttributeBool, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorboolean.AttributeBoolToJSONTyped(value as AttributeAbstractDiscriminatorboolean.AttributeBool, true);
             case 'contract':
-                return AttributeContractEntityToJSONTyped(value as AttributeContractEntity, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorcontract.AttributeContractEntityToJSONTyped(value as AttributeAbstractDiscriminatorcontract.AttributeContractEntity, true);
             case 'counterparty':
-                return AttributeCounterpartyEntityToJSONTyped(value as AttributeCounterpartyEntity, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorcounterparty.AttributeCounterpartyEntityToJSONTyped(value as AttributeAbstractDiscriminatorcounterparty.AttributeCounterpartyEntity, true);
             case 'customentity':
-                return AttributeCustomEntityToJSONTyped(value as AttributeCustomEntity, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorcustomentity.AttributeCustomEntityToJSONTyped(value as AttributeAbstractDiscriminatorcustomentity.AttributeCustomEntity, true);
             case 'double':
-                return AttributeDoubleToJSONTyped(value as AttributeDouble, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatordouble.AttributeDoubleToJSONTyped(value as AttributeAbstractDiscriminatordouble.AttributeDouble, true);
             case 'employee':
-                return AttributeEmployeeEntityToJSONTyped(value as AttributeEmployeeEntity, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatoremployee.AttributeEmployeeEntityToJSONTyped(value as AttributeAbstractDiscriminatoremployee.AttributeEmployeeEntity, true);
             case 'file':
-                return AttributeFileToJSONTyped(value as AttributeFile, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorfile.AttributeFileToJSONTyped(value as AttributeAbstractDiscriminatorfile.AttributeFile, true);
             case 'link':
-                return AttributeLinkToJSONTyped(value as AttributeLink, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorlink.AttributeLinkToJSONTyped(value as AttributeAbstractDiscriminatorlink.AttributeLink, true);
             case 'long':
-                return AttributeLongToJSONTyped(value as AttributeLong, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorlong.AttributeLongToJSONTyped(value as AttributeAbstractDiscriminatorlong.AttributeLong, true);
+            case 'organization':
+                return AttributeAbstractDiscriminatororganization.AttributeCounterpartyEntityToJSONTyped(value as AttributeAbstractDiscriminatororganization.AttributeCounterpartyEntity, true);
             case 'product':
-                return AttributeProductEntityToJSONTyped(value as AttributeProductEntity, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorproduct.AttributeProductEntityToJSONTyped(value as AttributeAbstractDiscriminatorproduct.AttributeProductEntity, true);
             case 'project':
-                return AttributeProjectEntityToJSONTyped(value as AttributeProjectEntity, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorproject.AttributeProjectEntityToJSONTyped(value as AttributeAbstractDiscriminatorproject.AttributeProjectEntity, true);
             case 'store':
-                return AttributeStoreEntityToJSONTyped(value as AttributeStoreEntity, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorstore.AttributeStoreEntityToJSONTyped(value as AttributeAbstractDiscriminatorstore.AttributeStoreEntity, true);
             case 'string':
-                return AttributeStringToJSONTyped(value as AttributeString, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatorstring.AttributeStringToJSONTyped(value as AttributeAbstractDiscriminatorstring.AttributeString, true);
             case 'text':
-                return AttributeTextToJSONTyped(value as AttributeText, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatortext.AttributeTextToJSONTyped(value as AttributeAbstractDiscriminatortext.AttributeText, true);
             case 'time':
-                return AttributeDateTimeToJSONTyped(value as AttributeDateTime, ignoreDiscriminator);
+                return AttributeAbstractDiscriminatortime.AttributeDateTimeToJSONTyped(value as AttributeAbstractDiscriminatortime.AttributeDateTime, true);
             default:
                 return value;
         }
@@ -191,4 +197,7 @@ export function AttributeAbstractToJSONTyped(value?: AttributeAbstract | null, i
         'meta': MetaToJSON(value['meta']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeAbstractEntityType: string | undefined = undefined;
 

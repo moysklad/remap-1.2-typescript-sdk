@@ -17,8 +17,9 @@ import * as runtime from '../runtime.js';
 import type {
   AttributeMetaInfo,
   AttributeMetaInfoList,
+  BatchDeleteErrorResponse,
+  BatchEntityErrorResponse,
   BatchResponseEntity,
-  CreateProcessingOrderPositions200ResponseInner,
   DeleteRowResult,
   DocumentMetadata,
   Errors,
@@ -27,6 +28,7 @@ import type {
   ProcessingOrder,
   ProcessingOrderList,
   ProcessingOrderPosition,
+  ProcessingOrderPositionList,
   State,
   StateRowResult,
 } from '../models/index.js';
@@ -35,10 +37,12 @@ import {
     AttributeMetaInfoToJSON,
     AttributeMetaInfoListFromJSON,
     AttributeMetaInfoListToJSON,
+    BatchDeleteErrorResponseFromJSON,
+    BatchDeleteErrorResponseToJSON,
+    BatchEntityErrorResponseFromJSON,
+    BatchEntityErrorResponseToJSON,
     BatchResponseEntityFromJSON,
     BatchResponseEntityToJSON,
-    CreateProcessingOrderPositions200ResponseInnerFromJSON,
-    CreateProcessingOrderPositions200ResponseInnerToJSON,
     DeleteRowResultFromJSON,
     DeleteRowResultToJSON,
     DocumentMetadataFromJSON,
@@ -55,6 +59,8 @@ import {
     ProcessingOrderListToJSON,
     ProcessingOrderPositionFromJSON,
     ProcessingOrderPositionToJSON,
+    ProcessingOrderPositionListFromJSON,
+    ProcessingOrderPositionListToJSON,
     StateFromJSON,
     StateToJSON,
     StateRowResultFromJSON,
@@ -262,6 +268,7 @@ export interface MoveProcessingOrderToTrashRequest {
     id: string;
     accept?: MoveProcessingOrderToTrashAcceptEnum;
     acceptEncoding?: string;
+    contentType?: MoveProcessingOrderToTrashContentTypeEnum;
 }
 
 export interface UpdateProcessingOrderRequest {
@@ -330,15 +337,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -362,7 +400,30 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: FileUploadToJSON(requestParameters['fileUpload']),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('any') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('any') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse<any>(response);
     }
@@ -402,15 +463,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -434,7 +526,30 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['fileUpload']!.map(FileUploadToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('any') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('any') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse<any>(response);
     }
@@ -470,15 +585,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -536,15 +682,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -567,7 +744,30 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['processingOrder']!.map(ProcessingOrderToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('BatchResponseEntity') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('BatchResponseEntity') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
     }
@@ -598,15 +798,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -660,15 +891,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -722,15 +984,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -753,7 +1046,30 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['state']!.map(StateToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('StateRowResult') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('StateRowResult') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(StateRowResultFromJSON));
     }
@@ -795,15 +1111,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -827,7 +1174,30 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: ProcessingOrderPositionToJSON(requestParameters['processingOrderPosition']),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('ProcessingOrderPosition') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('ProcessingOrderPosition') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ProcessingOrderPositionFromJSON));
     }
@@ -843,7 +1213,7 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
     /**
      * Массовое изменение позиций Заказа на производство
      */
-    async createProcessingOrderPositionsRaw(requestParameters: CreateProcessingOrderPositionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<CreateProcessingOrderPositions200ResponseInner>>> {
+    async createProcessingOrderPositionsRaw(requestParameters: CreateProcessingOrderPositionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<BatchResponseEntity>>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -869,15 +1239,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -901,15 +1302,38 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['processingOrderPosition']!.map(ProcessingOrderPositionToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('BatchResponseEntity') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('BatchResponseEntity') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(CreateProcessingOrderPositions200ResponseInnerFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(BatchResponseEntityFromJSON));
     }
 
     /**
      * Массовое изменение позиций Заказа на производство
      */
-    async createProcessingOrderPositions(requestParameters: CreateProcessingOrderPositionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<CreateProcessingOrderPositions200ResponseInner>> {
+    async createProcessingOrderPositions(requestParameters: CreateProcessingOrderPositionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<BatchResponseEntity>> {
         const response = await this.createProcessingOrderPositionsRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -930,11 +1354,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('DELETE') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -987,15 +1439,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1018,7 +1501,30 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['processingOrder']!.map(ProcessingOrderToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('DeleteRowResult') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('DeleteRowResult') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(DeleteRowResultFromJSON));
     }
@@ -1055,11 +1561,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('DELETE') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1112,11 +1646,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('DELETE') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1167,11 +1729,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('DELETE') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1229,11 +1819,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('DELETE') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1294,15 +1912,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1326,7 +1975,30 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             headers: headerParameters,
             query: queryParameters,
             body: requestParameters['processingOrderPosition']!.map(ProcessingOrderPositionToJSON),
-        }, initOverrides);
+        }, initOverrides).catch(async (error: unknown) => {
+            if (error instanceof runtime.ResponseError
+                && [404, 412].indexOf(error.response.status) >= 0
+                && ['BatchResponseEntity', 'DeleteRowResult'].indexOf('DeleteRowResult') >= 0) {
+                const payload = await error.response.clone().json().catch(() => undefined);
+                const isObject = (value: any): boolean => value !== null
+                    && typeof value === 'object' && !Array.isArray(value);
+                if (Array.isArray(payload) && payload.length > 0 && payload.every(row => {
+                    if (!isObject(row)) {
+                        return false;
+                    }
+                    if ('errors' in row) {
+                        return Array.isArray(row.errors) && row.errors.length > 0
+                            && row.errors.every((item: any) => isObject(item) && typeof item.error === 'string');
+                    }
+                    return ['DeleteRowResult'].indexOf('DeleteRowResult') >= 0
+                        ? typeof row.info === 'string'
+                        : isObject(row.meta) && typeof row.meta.type === 'string' && row.meta.type.length > 0;
+                })) {
+                    return error.response;
+                }
+            }
+            throw error;
+        });
 
         return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(DeleteRowResultFromJSON));
     }
@@ -1359,11 +2031,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1423,11 +2123,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1494,11 +2222,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1560,11 +2316,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1608,11 +2392,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1664,11 +2476,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1719,11 +2559,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1775,11 +2643,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1842,11 +2738,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1886,7 +2810,7 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
     /**
      * Получить позиции ProcessingOrder
      */
-    async getProcessingOrderPositionsRaw(requestParameters: GetProcessingOrderPositionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<Array<ProcessingOrderPosition>>> {
+    async getProcessingOrderPositionsRaw(requestParameters: GetProcessingOrderPositionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProcessingOrderPositionList>> {
         if (requestParameters['id'] == null) {
             throw new runtime.RequiredError(
                 'id',
@@ -1911,11 +2835,39 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('GET') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -1940,13 +2892,13 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
             query: queryParameters,
         }, initOverrides);
 
-        return new runtime.JSONApiResponse(response, (jsonValue) => jsonValue.map(ProcessingOrderPositionFromJSON));
+        return new runtime.JSONApiResponse(response, (jsonValue) => ProcessingOrderPositionListFromJSON(jsonValue));
     }
 
     /**
      * Получить позиции ProcessingOrder
      */
-    async getProcessingOrderPositions(requestParameters: GetProcessingOrderPositionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<Array<ProcessingOrderPosition>> {
+    async getProcessingOrderPositions(requestParameters: GetProcessingOrderPositionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProcessingOrderPositionList> {
         const response = await this.getProcessingOrderPositionsRaw(requestParameters, initOverrides);
         return await response.value();
     }
@@ -1962,15 +2914,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -2022,11 +3005,50 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         const headerParameters: runtime.HTTPHeaders = {};
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (requestParameters['contentType'] != null) {
+            headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        if (headerParameters['Content-Type'] == null && ['POST', 'PUT', 'PATCH'].indexOf('POST') >= 0) {
+            headerParameters['Content-Type'] = 'application/json';
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -2090,15 +3112,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -2160,15 +3213,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -2230,15 +3314,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -2311,15 +3426,46 @@ export class ProcessingOrdersApi extends runtime.BaseAPI {
         headerParameters['Content-Type'] = 'application/json';
 
         if (requestParameters['accept'] != null) {
-            headerParameters['accept'] = String(requestParameters['accept']);
+            headerParameters['Accept'] = String(requestParameters['accept']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept'.toLowerCase(),
+            );
+            headerParameters['Accept'] = configuredHeader === undefined
+                ? 'application/json;charset=utf-8'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['acceptEncoding'] != null) {
             headerParameters['Accept-Encoding'] = String(requestParameters['acceptEncoding']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Accept-Encoding'.toLowerCase(),
+            );
+            headerParameters['Accept-Encoding'] = configuredHeader === undefined
+                ? 'gzip'
+                : this.configuration.headers![configuredHeader];
         }
 
         if (requestParameters['contentType'] != null) {
             headerParameters['Content-Type'] = String(requestParameters['contentType']);
+        } else {
+            const configuredHeader = Object.keys(this.configuration.headers ?? {}).find(
+                name => name.toLowerCase() === 'Content-Type'.toLowerCase(),
+            );
+            headerParameters['Content-Type'] = configuredHeader === undefined
+                ? 'application/json'
+                : this.configuration.headers![configuredHeader];
+        }
+
+        // Keep one spelling per header. runtime removes undefined entries after merging
+        // configuration headers; Content-Type must stay canonical for JSON serialization.
+        for (const name of Object.keys(headerParameters)) {
+            for (const configuredName of Object.keys(this.configuration.headers ?? {})) {
+                if (configuredName !== name && configuredName.toLowerCase() === name.toLowerCase()) {
+                    headerParameters[configuredName] = undefined;
+                }
+            }
         }
 
         if (this.configuration && (this.configuration.username !== undefined || this.configuration.password !== undefined)) {
@@ -2667,6 +3813,13 @@ export const MoveProcessingOrderToTrashAcceptEnum = {
     ApplicationJsoncharsetutf8: 'application/json;charset=utf-8'
 } as const;
 export type MoveProcessingOrderToTrashAcceptEnum = typeof MoveProcessingOrderToTrashAcceptEnum[keyof typeof MoveProcessingOrderToTrashAcceptEnum];
+/**
+ * @export
+ */
+export const MoveProcessingOrderToTrashContentTypeEnum = {
+    ApplicationJson: 'application/json'
+} as const;
+export type MoveProcessingOrderToTrashContentTypeEnum = typeof MoveProcessingOrderToTrashContentTypeEnum[keyof typeof MoveProcessingOrderToTrashContentTypeEnum];
 /**
  * @export
  */

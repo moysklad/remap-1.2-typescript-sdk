@@ -99,3 +99,6 @@ export function MoveListToJSONTyped(value?: MoveList | null, ignoreDiscriminator
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MoveListEntityType: string | undefined = undefined;
+

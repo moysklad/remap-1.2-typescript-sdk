@@ -27,6 +27,13 @@ import {
     AttributeAbstractToJSON,
     AttributeAbstractToJSONTyped,
 } from './AttributeAbstract.js';
+import type { FileUpload } from './FileUpload.js';
+import {
+    FileUploadFromJSON,
+    FileUploadFromJSONTyped,
+    FileUploadToJSON,
+    FileUploadToJSONTyped,
+} from './FileUpload.js';
 
 /**
  * 
@@ -46,6 +53,12 @@ export interface AttributeFile extends AttributeAbstract {
      * @memberof AttributeFile
      */
     value?: string;
+    /**
+     * Файл для загрузки. Для очистки передается null.
+     * @type {FileUpload}
+     * @memberof AttributeFile
+     */
+    file?: FileUpload | null;
     /**
      * 
      * @type {object}
@@ -85,6 +98,7 @@ export function AttributeFileFromJSONTyped(json: any, ignoreDiscriminator: boole
         ...AttributeAbstractFromJSONTyped(json, true),
         'type': json['type'] == null ? undefined : json['type'],
         'value': json['value'] == null ? undefined : json['value'],
+        'file': json['file'] == null ? undefined : FileUploadFromJSON(json['file']),
         'download': json['download'] == null ? undefined : json['download'],
     };
 }
@@ -107,7 +121,11 @@ export function AttributeFileToJSONTyped(value?: AttributeFile | null, ignoreDis
         ...AttributeAbstractToJSONTyped(value, true),
         'type': value['type'],
         'value': value['value'],
+        'file': FileUploadToJSON(value['file']),
         'download': value['download'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeFileEntityType: string | undefined = undefined;
 

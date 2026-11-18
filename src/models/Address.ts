@@ -140,3 +140,6 @@ export function AddressToJSONTyped(value?: Address | null, ignoreDiscriminator: 
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AddressEntityType: string | undefined = undefined;
+

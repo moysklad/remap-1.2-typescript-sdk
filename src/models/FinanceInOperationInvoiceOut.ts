@@ -76,6 +76,13 @@ import {
     FileListToJSON,
     FileListToJSONTyped,
 } from './FileList.js';
+import type { InvoiceOutPayment } from './InvoiceOutPayment.js';
+import {
+    InvoiceOutPaymentFromJSON,
+    InvoiceOutPaymentFromJSONTyped,
+    InvoiceOutPaymentToJSON,
+    InvoiceOutPaymentToJSONTyped,
+} from './InvoiceOutPayment.js';
 import type { AttributeAbstract } from './AttributeAbstract.js';
 import {
     AttributeAbstractFromJSON,
@@ -111,13 +118,6 @@ import {
     ProjectToJSON,
     ProjectToJSONTyped,
 } from './Project.js';
-import type { RetailShiftPaymentsInner } from './RetailShiftPaymentsInner.js';
-import {
-    RetailShiftPaymentsInnerFromJSON,
-    RetailShiftPaymentsInnerFromJSONTyped,
-    RetailShiftPaymentsInnerToJSON,
-    RetailShiftPaymentsInnerToJSONTyped,
-} from './RetailShiftPaymentsInner.js';
 import type { Employee } from './Employee.js';
 import {
     EmployeeFromJSON,
@@ -389,10 +389,10 @@ export interface FinanceInOperationInvoiceOutOwn {
     demands?: Array<Demand> | null;
     /**
      * Массив ссылок на связанные операции
-     * @type {Array<RetailShiftPaymentsInner>}
+     * @type {Array<InvoiceOutPayment>}
      * @memberof FinanceInOperationInvoiceOut
      */
-    payments?: Array<RetailShiftPaymentsInner> | null;
+    payments?: Array<InvoiceOutPayment> | null;
 }
 export type FinanceInOperationInvoiceOut = FinanceInOperationInvoiceOutOwn & FinanceInOperationInvoiceOutPolymorphicParent.FinanceInOperationAbstract;
 
@@ -454,7 +454,7 @@ export function FinanceInOperationInvoiceOutFromJSONTyped(json: any, ignoreDiscr
         'salesChannel': json['salesChannel'] == null ? undefined : SalesChannelFromJSON(json['salesChannel']),
         'customerOrder': json['customerOrder'] == null ? undefined : CustomerOrderFromJSON(json['customerOrder']),
         'demands': json['demands'] == null ? undefined : ((json['demands'] as Array<any>).map(DemandFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(RetailShiftPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(InvoiceOutPaymentFromJSON)),
     };
 }
 
@@ -497,7 +497,10 @@ export function FinanceInOperationInvoiceOutToJSONTyped(value?: Omit<FinanceInOp
         'salesChannel': SalesChannelToJSON(value['salesChannel']),
         'customerOrder': CustomerOrderToJSON(value['customerOrder']),
         'demands': value['demands'] == null ? undefined : ((value['demands'] as Array<any>).map(DemandToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(RetailShiftPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(InvoiceOutPaymentToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FinanceInOperationInvoiceOutEntityType: string | undefined = undefined;
 

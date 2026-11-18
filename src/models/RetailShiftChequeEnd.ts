@@ -117,3 +117,6 @@ export function RetailShiftChequeEndToJSONTyped(value?: RetailShiftChequeEnd | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailShiftChequeEndEntityType: string | undefined = undefined;
+

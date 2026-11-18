@@ -84,3 +84,6 @@ export function StoreBalanceListToJSONTyped(value?: StoreBalanceList | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StoreBalanceListEntityType: string | undefined = undefined;
+

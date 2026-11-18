@@ -99,3 +99,6 @@ export function PayrollListToJSONTyped(value?: PayrollList | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PayrollListEntityType: string | undefined = undefined;
+

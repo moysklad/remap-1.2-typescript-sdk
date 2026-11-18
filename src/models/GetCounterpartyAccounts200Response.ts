@@ -84,3 +84,6 @@ export function GetCounterpartyAccounts200ResponseToJSONTyped(value?: GetCounter
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const GetCounterpartyAccounts200ResponseEntityType: string | undefined = undefined;
+

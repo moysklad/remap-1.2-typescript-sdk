@@ -233,3 +233,6 @@ export function ProductFolderToJSONTyped(value?: Omit<ProductFolder, 'id'|'accou
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProductFolderEntityType: string | undefined = 'productfolder';
+

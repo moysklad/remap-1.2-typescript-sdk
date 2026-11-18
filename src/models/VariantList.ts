@@ -99,3 +99,6 @@ export function VariantListToJSONTyped(value?: VariantList | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const VariantListEntityType: string | undefined = undefined;
+

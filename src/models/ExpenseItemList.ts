@@ -99,3 +99,6 @@ export function ExpenseItemListToJSONTyped(value?: ExpenseItemList | null, ignor
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ExpenseItemListEntityType: string | undefined = undefined;
+

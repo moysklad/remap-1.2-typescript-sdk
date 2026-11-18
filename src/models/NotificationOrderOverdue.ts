@@ -97,3 +97,6 @@ export function NotificationOrderOverdueToJSONTyped(value?: NotificationOrderOve
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationOrderOverdueEntityType: string | undefined = undefined;
+

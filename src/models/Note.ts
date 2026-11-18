@@ -146,3 +146,6 @@ export function NoteToJSONTyped(value?: Omit<Note, 'id'|'accountId'|'agent'|'cre
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NoteEntityType: string | undefined = 'note';
+

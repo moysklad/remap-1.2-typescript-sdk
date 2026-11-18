@@ -299,3 +299,6 @@ export function EmployeeToJSONTyped(value?: Omit<Employee, 'id'|'accountId'|'nam
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EmployeeEntityType: string | undefined = 'employee';
+

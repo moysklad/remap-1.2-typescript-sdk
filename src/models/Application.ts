@@ -97,3 +97,6 @@ export function ApplicationToJSONTyped(value?: Omit<Application, 'id'|'account_i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ApplicationEntityType: string | undefined = 'application';
+

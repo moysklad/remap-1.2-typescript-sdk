@@ -99,3 +99,6 @@ export function ServiceListToJSONTyped(value?: ServiceList | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ServiceListEntityType: string | undefined = undefined;
+

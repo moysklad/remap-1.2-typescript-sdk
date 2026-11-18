@@ -99,3 +99,6 @@ export function SupplyPositionListToJSONTyped(value?: SupplyPositionList | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SupplyPositionListEntityType: string | undefined = undefined;
+

@@ -77,3 +77,6 @@ export function PriceToJSONTyped(value?: Price | null, ignoreDiscriminator: bool
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PriceEntityType: string | undefined = undefined;
+

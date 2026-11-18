@@ -125,13 +125,13 @@ import {
     ContractToJSON,
     ContractToJSONTyped,
 } from './Contract.js';
-import type { SalesReturnPaymentsInner } from './SalesReturnPaymentsInner.js';
+import type { InvoiceInPayment } from './InvoiceInPayment.js';
 import {
-    SalesReturnPaymentsInnerFromJSON,
-    SalesReturnPaymentsInnerFromJSONTyped,
-    SalesReturnPaymentsInnerToJSON,
-    SalesReturnPaymentsInnerToJSONTyped,
-} from './SalesReturnPaymentsInner.js';
+    InvoiceInPaymentFromJSON,
+    InvoiceInPaymentFromJSONTyped,
+    InvoiceInPaymentToJSON,
+    InvoiceInPaymentToJSONTyped,
+} from './InvoiceInPayment.js';
 
 import * as FinanceOutOperationInvoiceInPolymorphicParent from './FinanceOutOperationAbstract.js';
 /**
@@ -388,10 +388,10 @@ export interface FinanceOutOperationInvoiceInOwn {
     supplies?: Array<Supply> | null;
     /**
      * Массив ссылок на связанные операции
-     * @type {Array<SalesReturnPaymentsInner>}
+     * @type {Array<InvoiceInPayment>}
      * @memberof FinanceOutOperationInvoiceIn
      */
-    payments?: Array<SalesReturnPaymentsInner> | null;
+    payments?: Array<InvoiceInPayment> | null;
 }
 export type FinanceOutOperationInvoiceIn = FinanceOutOperationInvoiceInOwn & FinanceOutOperationInvoiceInPolymorphicParent.FinanceOutOperationAbstract;
 
@@ -454,7 +454,7 @@ export function FinanceOutOperationInvoiceInFromJSONTyped(json: any, ignoreDiscr
         'positions': json['positions'] == null ? undefined : InvoiceInPositionListFromJSON(json['positions']),
         'purchaseOrder': json['purchaseOrder'] == null ? undefined : PurchaseOrderFromJSON(json['purchaseOrder']),
         'supplies': json['supplies'] == null ? undefined : ((json['supplies'] as Array<any>).map(SupplyFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(SalesReturnPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(InvoiceInPaymentFromJSON)),
     };
 }
 
@@ -498,7 +498,10 @@ export function FinanceOutOperationInvoiceInToJSONTyped(value?: Omit<FinanceOutO
         'positions': InvoiceInPositionListToJSON(value['positions']),
         'purchaseOrder': PurchaseOrderToJSON(value['purchaseOrder']),
         'supplies': value['supplies'] == null ? undefined : ((value['supplies'] as Array<any>).map(SupplyToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(SalesReturnPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(InvoiceInPaymentToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FinanceOutOperationInvoiceInEntityType: string | undefined = undefined;
 

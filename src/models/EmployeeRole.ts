@@ -91,3 +91,6 @@ export function EmployeeRoleToJSONTyped(value?: EmployeeRole | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EmployeeRoleEntityType: string | undefined = undefined;
+

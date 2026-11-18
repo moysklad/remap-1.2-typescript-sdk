@@ -107,3 +107,6 @@ export function RetailShiftPaymentOperationToJSONTyped(value?: RetailShiftPaymen
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailShiftPaymentOperationEntityType: string | undefined = undefined;
+

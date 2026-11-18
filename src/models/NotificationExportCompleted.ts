@@ -97,3 +97,6 @@ export function NotificationExportCompletedToJSONTyped(value?: NotificationExpor
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationExportCompletedEntityType: string | undefined = undefined;
+

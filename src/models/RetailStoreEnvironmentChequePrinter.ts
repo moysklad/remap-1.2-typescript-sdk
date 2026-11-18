@@ -124,3 +124,6 @@ export function RetailStoreEnvironmentChequePrinterToJSONTyped(value?: RetailSto
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreEnvironmentChequePrinterEntityType: string | undefined = undefined;
+

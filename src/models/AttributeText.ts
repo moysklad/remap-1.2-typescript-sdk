@@ -45,7 +45,7 @@ export interface AttributeText extends AttributeAbstract {
      * @type {string}
      * @memberof AttributeText
      */
-    value?: string;
+    value?: string | null;
 }
 
 
@@ -102,4 +102,7 @@ export function AttributeTextToJSONTyped(value?: AttributeText | null, ignoreDis
         'value': value['value'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeTextEntityType: string | undefined = undefined;
 

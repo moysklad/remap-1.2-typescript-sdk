@@ -85,3 +85,6 @@ export function RetailStoreReceiptTemplateToJSONTyped(value?: RetailStoreReceipt
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreReceiptTemplateEntityType: string | undefined = undefined;
+

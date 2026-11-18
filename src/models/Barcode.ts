@@ -93,3 +93,6 @@ export function BarcodeToJSONTyped(value?: Barcode | null, ignoreDiscriminator: 
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const BarcodeEntityType: string | undefined = undefined;
+

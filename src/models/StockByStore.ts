@@ -91,3 +91,6 @@ export function StockByStoreToJSONTyped(value?: StockByStore | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StockByStoreEntityType: string | undefined = undefined;
+

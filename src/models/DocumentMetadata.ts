@@ -107,3 +107,6 @@ export function DocumentMetadataToJSONTyped(value?: DocumentMetadata | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const DocumentMetadataEntityType: string | undefined = undefined;
+

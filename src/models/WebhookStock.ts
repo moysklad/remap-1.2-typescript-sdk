@@ -134,3 +134,6 @@ export function WebhookStockToJSONTyped(value?: Omit<WebhookStock, 'id'|'account
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const WebhookStockEntityType: string | undefined = 'webhookstock';
+

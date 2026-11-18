@@ -99,3 +99,6 @@ export function ProcessingStageListToJSONTyped(value?: ProcessingStageList | nul
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingStageListEntityType: string | undefined = undefined;
+

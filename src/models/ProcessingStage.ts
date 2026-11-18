@@ -217,3 +217,6 @@ export function ProcessingStageToJSONTyped(value?: Omit<ProcessingStage, 'id'|'a
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingStageEntityType: string | undefined = 'processingstage';
+

@@ -99,3 +99,6 @@ export function ProductFolderListToJSONTyped(value?: ProductFolderList | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProductFolderListEntityType: string | undefined = undefined;
+

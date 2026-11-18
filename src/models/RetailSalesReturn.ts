@@ -119,12 +119,13 @@ import {
     ContractToJSONTyped,
 } from './Contract.js';
 
+import * as RetailSalesReturnPolymorphicParent from './EntityWithMeta.js';
 /**
  * Розничный возврат
  * @export
  * @interface RetailSalesReturn
  */
-export interface RetailSalesReturn {
+export interface RetailSalesReturnOwn {
     /**
      * 
      * @type {Meta}
@@ -362,6 +363,7 @@ export interface RetailSalesReturn {
      */
     readonly vatSum?: number;
 }
+export type RetailSalesReturn = RetailSalesReturnOwn & RetailSalesReturnPolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -380,6 +382,7 @@ export function RetailSalesReturnFromJSONTyped(json: any, ignoreDiscriminator: b
         return json;
     }
     return {
+        ...RetailSalesReturnPolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -431,6 +434,7 @@ export function RetailSalesReturnToJSONTyped(value?: Omit<RetailSalesReturn, 'id
         return value;
     }
     return {
+        ...RetailSalesReturnPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'agent': AgentToJSON(value['agent']),
         'agentAccount': AccountToJSON(value['agentAccount']),
@@ -463,4 +467,7 @@ export function RetailSalesReturnToJSONTyped(value?: Omit<RetailSalesReturn, 'id
         'vatIncluded': value['vatIncluded'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailSalesReturnEntityType: string | undefined = 'retailsalesreturn';
 

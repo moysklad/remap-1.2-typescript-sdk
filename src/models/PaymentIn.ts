@@ -445,3 +445,6 @@ export function PaymentInToJSONTyped(value?: Omit<PaymentIn, 'id'|'accountId'|'c
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PaymentInEntityType: string | undefined = 'paymentin';
+

@@ -89,3 +89,6 @@ export function DeclarationInnerToJSONTyped(value?: Omit<DeclarationInner, 'gtd'
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const DeclarationInnerEntityType: string | undefined = undefined;
+

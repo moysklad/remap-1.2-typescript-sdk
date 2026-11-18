@@ -198,3 +198,6 @@ export function CustomerOrderPositionToJSONTyped(value?: Omit<CustomerOrderPosit
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CustomerOrderPositionEntityType: string | undefined = 'customerorderposition';
+

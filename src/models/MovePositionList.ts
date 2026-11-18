@@ -99,3 +99,6 @@ export function MovePositionListToJSONTyped(value?: MovePositionList | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MovePositionListEntityType: string | undefined = undefined;
+

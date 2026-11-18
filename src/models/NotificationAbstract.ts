@@ -238,3 +238,6 @@ export function NotificationAbstractToJSONTyped(value?: Omit<NotificationAbstrac
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationAbstractEntityType: string | undefined = undefined;
+

@@ -466,3 +466,6 @@ export function RetailShiftOperationRetailSalesReturnToJSONTyped(value?: Omit<Re
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailShiftOperationRetailSalesReturnEntityType: string | undefined = undefined;
+

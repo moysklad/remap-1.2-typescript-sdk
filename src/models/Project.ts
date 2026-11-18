@@ -187,3 +187,6 @@ export function ProjectToJSONTyped(value?: Omit<Project, 'id'|'accountId'|'updat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProjectEntityType: string | undefined = 'project';
+

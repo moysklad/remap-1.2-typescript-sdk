@@ -92,3 +92,6 @@ export function PublicationToJSONTyped(value?: Publication | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PublicationEntityType: string | undefined = undefined;
+

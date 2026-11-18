@@ -77,3 +77,6 @@ export function CurrencyRateToJSONTyped(value?: CurrencyRate | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CurrencyRateEntityType: string | undefined = undefined;
+

@@ -99,3 +99,6 @@ export function StoreListToJSONTyped(value?: StoreList | null, ignoreDiscriminat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StoreListEntityType: string | undefined = undefined;
+

@@ -123,3 +123,6 @@ export function ReportProfitAssortmentToJSONTyped(value?: ReportProfitAssortment
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportProfitAssortmentEntityType: string | undefined = undefined;
+

@@ -69,3 +69,6 @@ export function RetailStoreStateFiscalMemoryErrorToJSONTyped(value?: RetailStore
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreStateFiscalMemoryErrorEntityType: string | undefined = undefined;
+

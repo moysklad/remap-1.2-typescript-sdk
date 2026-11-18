@@ -178,3 +178,6 @@ export function MovePositionToJSONTyped(value?: Omit<MovePosition, 'accountId'|'
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MovePositionEntityType: string | undefined = 'moveposition';
+

@@ -13,6 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { PurchaseReturnPayment } from './PurchaseReturnPayment.js';
+import {
+    PurchaseReturnPaymentFromJSON,
+    PurchaseReturnPaymentFromJSONTyped,
+    PurchaseReturnPaymentToJSON,
+    PurchaseReturnPaymentToJSONTyped,
+} from './PurchaseReturnPayment.js';
 import type { Account } from './Account.js';
 import {
     AccountFromJSON,
@@ -104,13 +111,6 @@ import {
     ProjectToJSON,
     ProjectToJSONTyped,
 } from './Project.js';
-import type { RetailShiftPaymentsInner } from './RetailShiftPaymentsInner.js';
-import {
-    RetailShiftPaymentsInnerFromJSON,
-    RetailShiftPaymentsInnerFromJSONTyped,
-    RetailShiftPaymentsInnerToJSON,
-    RetailShiftPaymentsInnerToJSONTyped,
-} from './RetailShiftPaymentsInner.js';
 import type { Employee } from './Employee.js';
 import {
     EmployeeFromJSON,
@@ -378,10 +378,10 @@ export interface PurchaseReturnOwn {
     factureIn?: FactureIn | null;
     /**
      * Массив ссылок на связанные платежи
-     * @type {Array<RetailShiftPaymentsInner>}
+     * @type {Array<PurchaseReturnPayment>}
      * @memberof PurchaseReturn
      */
-    payments?: Array<RetailShiftPaymentsInner> | null;
+    payments?: Array<PurchaseReturnPayment> | null;
 }
 export type PurchaseReturn = PurchaseReturnOwn & PurchaseReturnPolymorphicParent.EntityWithMeta;
 
@@ -441,7 +441,7 @@ export function PurchaseReturnFromJSONTyped(json: any, ignoreDiscriminator: bool
         'supply': json['supply'] == null ? undefined : SupplyFromJSON(json['supply']),
         'factureOut': json['factureOut'] == null ? undefined : FactureOutFromJSON(json['factureOut']),
         'factureIn': json['factureIn'] == null ? undefined : FactureInFromJSON(json['factureIn']),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(RetailShiftPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(PurchaseReturnPaymentFromJSON)),
     };
 }
 
@@ -483,7 +483,10 @@ export function PurchaseReturnToJSONTyped(value?: Omit<PurchaseReturn, 'id'|'acc
         'supply': SupplyToJSON(value['supply']),
         'factureOut': FactureOutToJSON(value['factureOut']),
         'factureIn': FactureInToJSON(value['factureIn']),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(RetailShiftPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(PurchaseReturnPaymentToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PurchaseReturnEntityType: string | undefined = 'purchasereturn';
 

@@ -253,3 +253,6 @@ export function TaskToJSONTyped(value?: Omit<Task, 'id'|'accountId'|'completed'|
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const TaskEntityType: string | undefined = 'task';
+

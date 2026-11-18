@@ -98,3 +98,6 @@ export function VariantCharacteristicToJSONTyped(value?: Omit<VariantCharacteris
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const VariantCharacteristicEntityType: string | undefined = 'attributemetadata';
+

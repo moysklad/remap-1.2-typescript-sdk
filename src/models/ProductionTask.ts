@@ -152,3 +152,6 @@ export function ProductionTaskToJSONTyped(value?: Omit<ProductionTask, 'id'|'acc
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProductionTaskEntityType: string | undefined = 'productiontask';
+

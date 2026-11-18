@@ -99,3 +99,6 @@ export function NotificationListToJSONTyped(value?: NotificationList | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationListEntityType: string | undefined = undefined;
+

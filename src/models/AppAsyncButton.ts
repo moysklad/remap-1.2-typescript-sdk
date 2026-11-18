@@ -116,3 +116,6 @@ export function AppAsyncButtonToJSONTyped(value?: Omit<AppAsyncButton, 'id'|'acc
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AppAsyncButtonEntityType: string | undefined = undefined;
+

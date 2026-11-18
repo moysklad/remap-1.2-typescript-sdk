@@ -93,3 +93,6 @@ export function ReportDashboardMoneyToJSONTyped(value?: ReportDashboardMoney | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportDashboardMoneyEntityType: string | undefined = undefined;
+

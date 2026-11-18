@@ -77,3 +77,6 @@ export function ReportDashboardPeriodMetricsToJSONTyped(value?: ReportDashboardP
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportDashboardPeriodMetricsEntityType: string | undefined = undefined;
+

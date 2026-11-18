@@ -169,3 +169,6 @@ export function InventoryPositionToJSONTyped(value?: Omit<InventoryPosition, 'ac
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const InventoryPositionEntityType: string | undefined = 'inventoryposition';
+

@@ -69,3 +69,6 @@ export function ReportTurnoverIndicatorsToJSONTyped(value?: ReportTurnoverIndica
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportTurnoverIndicatorsEntityType: string | undefined = undefined;
+

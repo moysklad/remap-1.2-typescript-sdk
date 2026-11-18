@@ -45,7 +45,7 @@ export interface AttributeBool extends AttributeAbstract {
      * @type {boolean}
      * @memberof AttributeBool
      */
-    value?: boolean;
+    value?: boolean | null;
 }
 
 
@@ -102,4 +102,7 @@ export function AttributeBoolToJSONTyped(value?: AttributeBool | null, ignoreDis
         'value': value['value'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeBoolEntityType: string | undefined = undefined;
 

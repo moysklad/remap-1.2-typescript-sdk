@@ -15,6 +15,7 @@
 import type { Product } from './Product.js';
 import {
     instanceOfProduct,
+    ProductEntityType,
     ProductFromJSON,
     ProductFromJSONTyped,
     ProductToJSON,
@@ -22,6 +23,7 @@ import {
 import type { Service } from './Service.js';
 import {
     instanceOfService,
+    ServiceEntityType,
     ServiceFromJSON,
     ServiceFromJSONTyped,
     ServiceToJSON,
@@ -29,6 +31,7 @@ import {
 import type { Variant } from './Variant.js';
 import {
     instanceOfVariant,
+    VariantEntityType,
     VariantFromJSON,
     VariantFromJSONTyped,
     VariantToJSON,
@@ -43,6 +46,38 @@ import {
  */
 export type DiscountAssortmentItem = Product | Service | Variant;
 
+function isDiscountAssortmentItemBatchError(value: any): boolean {
+    return Array.isArray(value?.errors)
+        && value.errors.length > 0
+        && typeof value.errors[0]?.error === 'string';
+}
+
+function DiscountAssortmentItemFromMetaType(json: any, ignoreDiscriminator: boolean): DiscountAssortmentItem | undefined {
+    const metaType = json?.meta?.type;
+    if (typeof metaType !== 'string') {
+        return undefined;
+    }
+    if (ProductEntityType === metaType) {
+        return ProductFromJSONTyped(json, ignoreDiscriminator);
+    }
+    if (ServiceEntityType === metaType) {
+        return ServiceFromJSONTyped(json, ignoreDiscriminator);
+    }
+    if (VariantEntityType === metaType) {
+        return VariantFromJSONTyped(json, ignoreDiscriminator);
+    }
+    return undefined;
+}
+
+export const DiscountAssortmentItemEntityType: string | undefined = undefined;
+
+export function instanceOfDiscountAssortmentItem(value: object): value is DiscountAssortmentItem {
+    if (instanceOfProduct(value)) return true;
+    if (instanceOfService(value)) return true;
+    if (instanceOfVariant(value)) return true;
+    return false;
+}
+
 export function DiscountAssortmentItemFromJSON(json: any): DiscountAssortmentItem {
     return DiscountAssortmentItemFromJSONTyped(json, false);
 }
@@ -53,6 +88,23 @@ export function DiscountAssortmentItemFromJSONTyped(json: any, ignoreDiscriminat
     }
     if (typeof json !== 'object') {
         return json;
+    }
+    if (!ignoreDiscriminator) {
+        if (isDiscountAssortmentItemBatchError(json)) {
+            const errorConverters: Record<string, (value: any, ignoreDiscriminator: boolean) => any> = {
+                'Product': ProductFromJSONTyped,
+                'Service': ServiceFromJSONTyped,
+                'Variant': VariantFromJSONTyped,
+            };
+            const errorConverter = errorConverters['Errors'];
+            if (errorConverter !== undefined) {
+                return errorConverter(json, true);
+            }
+        }
+        const typed = DiscountAssortmentItemFromMetaType(json, true);
+        if (typed !== undefined) {
+            return typed;
+        }
     }
     if (instanceOfProduct(json)) {
         return ProductFromJSONTyped(json, true);
@@ -77,6 +129,31 @@ export function DiscountAssortmentItemToJSONTyped(value?: DiscountAssortmentItem
     }
     if (typeof value !== 'object') {
         return value;
+    }
+    if (!ignoreDiscriminator) {
+        if (isDiscountAssortmentItemBatchError(value)) {
+            const errorConverters: Record<string, (item: any) => any> = {
+                'Product': ProductToJSON,
+                'Service': ServiceToJSON,
+                'Variant': VariantToJSON,
+            };
+            const errorConverter = errorConverters['Errors'];
+            if (errorConverter !== undefined) {
+                return errorConverter(value);
+            }
+        }
+        const metaType = (value as any)?.meta?.type;
+        if (typeof metaType === 'string') {
+            if (ProductEntityType === metaType) {
+                return ProductToJSON(value as Product);
+            }
+            if (ServiceEntityType === metaType) {
+                return ServiceToJSON(value as Service);
+            }
+            if (VariantEntityType === metaType) {
+                return VariantToJSON(value as Variant);
+            }
+        }
     }
     if (instanceOfProduct(value)) {
         return ProductToJSON(value as Product);

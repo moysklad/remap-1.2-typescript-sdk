@@ -65,3 +65,6 @@ export function NotificationSubscribeTermsExpiredToJSONTyped(value?: Notificatio
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationSubscribeTermsExpiredEntityType: string | undefined = undefined;
+

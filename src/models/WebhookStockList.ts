@@ -99,3 +99,6 @@ export function WebhookStockListToJSONTyped(value?: WebhookStockList | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const WebhookStockListEntityType: string | undefined = undefined;
+

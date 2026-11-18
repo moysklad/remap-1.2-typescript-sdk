@@ -92,3 +92,6 @@ export function StoreMetadataToJSONTyped(value?: StoreMetadata | null, ignoreDis
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StoreMetadataEntityType: string | undefined = undefined;
+

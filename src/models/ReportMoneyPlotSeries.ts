@@ -115,3 +115,6 @@ export function ReportMoneyPlotSeriesToJSONTyped(value?: ReportMoneyPlotSeries |
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportMoneyPlotSeriesEntityType: string | undefined = undefined;
+

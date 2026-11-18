@@ -268,3 +268,6 @@ export function CounterpartyAdjustmentToJSONTyped(value?: Omit<CounterpartyAdjus
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CounterpartyAdjustmentEntityType: string | undefined = 'counterpartyadjustment';
+

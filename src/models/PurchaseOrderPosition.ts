@@ -189,3 +189,6 @@ export function PurchaseOrderPositionToJSONTyped(value?: Omit<PurchaseOrderPosit
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PurchaseOrderPositionEntityType: string | undefined = 'purchaseorderposition';
+

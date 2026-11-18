@@ -92,3 +92,6 @@ export function MetadataToJSONTyped(value?: Metadata | null, ignoreDiscriminator
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MetadataEntityType: string | undefined = undefined;
+

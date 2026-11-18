@@ -191,3 +191,6 @@ export function RetailDemandPositionToJSONTyped(value?: Omit<RetailDemandPositio
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailDemandPositionEntityType: string | undefined = 'demandposition';
+

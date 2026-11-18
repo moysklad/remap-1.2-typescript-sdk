@@ -185,3 +185,6 @@ export function UserSettingsToJSONTyped(value?: UserSettings | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const UserSettingsEntityType: string | undefined = undefined;
+

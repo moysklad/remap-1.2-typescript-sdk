@@ -121,3 +121,6 @@ export function BonusProgramToJSONTyped(value?: BonusProgram | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const BonusProgramEntityType: string | undefined = undefined;
+

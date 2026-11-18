@@ -324,3 +324,6 @@ export function ContractToJSONTyped(value?: Omit<Contract, 'id'|'accountId'|'pri
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ContractEntityType: string | undefined = 'contract';
+

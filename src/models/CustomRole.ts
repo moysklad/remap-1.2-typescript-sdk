@@ -104,3 +104,6 @@ export function CustomRoleToJSONTyped(value?: Omit<CustomRole, 'id'> | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CustomRoleEntityType: string | undefined = 'customrole';
+

@@ -321,3 +321,6 @@ export function PriceListToJSONTyped(value?: Omit<PriceList, 'id'|'accountId'|'c
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PriceListEntityType: string | undefined = 'pricelist';
+

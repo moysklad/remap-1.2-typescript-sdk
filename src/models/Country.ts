@@ -164,3 +164,6 @@ export function CountryToJSONTyped(value?: Omit<Country, 'id'|'accountId'|'updat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CountryEntityType: string | undefined = 'country';
+

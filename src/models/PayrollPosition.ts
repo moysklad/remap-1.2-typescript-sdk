@@ -119,3 +119,6 @@ export function PayrollPositionToJSONTyped(value?: Omit<PayrollPosition, 'accoun
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PayrollPositionEntityType: string | undefined = 'payrollposition';
+

@@ -178,7 +178,7 @@ export interface LossOwn {
      * @type {ExpenseItem}
      * @memberof Loss
      */
-    readonly expenseItem?: ExpenseItem;
+    expenseItem?: ExpenseItem;
     /**
      * Внешний код Списания
      * @type {string}
@@ -359,7 +359,7 @@ export function LossToJSON(json: any): Loss {
     return LossToJSONTyped(json, false);
 }
 
-export function LossToJSONTyped(value?: Omit<Loss, 'id'|'accountId'|'created'|'deleted'|'expenseItem'|'printed'|'published'|'sum'|'updated'> | null, ignoreDiscriminator: boolean = false): any {
+export function LossToJSONTyped(value?: Omit<Loss, 'id'|'accountId'|'created'|'deleted'|'printed'|'published'|'sum'|'updated'> | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
@@ -370,6 +370,7 @@ export function LossToJSONTyped(value?: Omit<Loss, 'id'|'accountId'|'created'|'d
         'attributes': value['attributes'] == null ? undefined : ((value['attributes'] as Array<any>).map(AttributeAbstractToJSON)),
         'code': value['code'],
         'description': value['description'],
+        'expenseItem': ExpenseItemToJSON(value['expenseItem']),
         'externalCode': value['externalCode'],
         'files': FileListToJSON(value['files']),
         'group': GroupToJSON(value['group']),
@@ -388,4 +389,7 @@ export function LossToJSONTyped(value?: Omit<Loss, 'id'|'accountId'|'created'|'d
         'inventory': InventoryToJSON(value['inventory']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const LossEntityType: string | undefined = 'loss';
 

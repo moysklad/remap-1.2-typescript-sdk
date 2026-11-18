@@ -107,3 +107,6 @@ export function AssortmentSettingsToJSONTyped(value?: AssortmentSettings | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AssortmentSettingsEntityType: string | undefined = undefined;
+

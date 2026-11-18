@@ -99,3 +99,6 @@ export function CounterpartyAdjustmentListToJSONTyped(value?: CounterpartyAdjust
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CounterpartyAdjustmentListEntityType: string | undefined = undefined;
+

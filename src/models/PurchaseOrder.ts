@@ -146,13 +146,13 @@ import {
     ContractToJSON,
     ContractToJSONTyped,
 } from './Contract.js';
-import type { SalesReturnPaymentsInner } from './SalesReturnPaymentsInner.js';
+import type { PurchaseOrderPayment } from './PurchaseOrderPayment.js';
 import {
-    SalesReturnPaymentsInnerFromJSON,
-    SalesReturnPaymentsInnerFromJSONTyped,
-    SalesReturnPaymentsInnerToJSON,
-    SalesReturnPaymentsInnerToJSONTyped,
-} from './SalesReturnPaymentsInner.js';
+    PurchaseOrderPaymentFromJSON,
+    PurchaseOrderPaymentFromJSONTyped,
+    PurchaseOrderPaymentToJSON,
+    PurchaseOrderPaymentToJSONTyped,
+} from './PurchaseOrderPayment.js';
 
 import * as PurchaseOrderPolymorphicParent from './EntityWithMeta.js';
 /**
@@ -421,10 +421,10 @@ export interface PurchaseOrderOwn {
     supplies?: Array<Supply> | null;
     /**
      * Массив ссылок на связанные платежи
-     * @type {Array<SalesReturnPaymentsInner>}
+     * @type {Array<PurchaseOrderPayment>}
      * @memberof PurchaseOrder
      */
-    payments?: Array<SalesReturnPaymentsInner> | null;
+    payments?: Array<PurchaseOrderPayment> | null;
     /**
      * Массив ссылок на связанные производственные задания
      * @type {Array<ProductionTask>}
@@ -495,7 +495,7 @@ export function PurchaseOrderFromJSONTyped(json: any, ignoreDiscriminator: boole
         'customerOrders': json['customerOrders'] == null ? undefined : ((json['customerOrders'] as Array<any>).map(CustomerOrderFromJSON)),
         'invoicesIn': json['invoicesIn'] == null ? undefined : ((json['invoicesIn'] as Array<any>).map(InvoiceInFromJSON)),
         'supplies': json['supplies'] == null ? undefined : ((json['supplies'] as Array<any>).map(SupplyFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(SalesReturnPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(PurchaseOrderPaymentFromJSON)),
         'productionTasks': json['productionTasks'] == null ? undefined : ((json['productionTasks'] as Array<any>).map(ProductionTaskFromJSON)),
     };
 }
@@ -540,8 +540,11 @@ export function PurchaseOrderToJSONTyped(value?: Omit<PurchaseOrder, 'id'|'accou
         'customerOrders': value['customerOrders'] == null ? undefined : ((value['customerOrders'] as Array<any>).map(CustomerOrderToJSON)),
         'invoicesIn': value['invoicesIn'] == null ? undefined : ((value['invoicesIn'] as Array<any>).map(InvoiceInToJSON)),
         'supplies': value['supplies'] == null ? undefined : ((value['supplies'] as Array<any>).map(SupplyToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(SalesReturnPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(PurchaseOrderPaymentToJSON)),
         'productionTasks': value['productionTasks'] == null ? undefined : ((value['productionTasks'] as Array<any>).map(ProductionTaskToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PurchaseOrderEntityType: string | undefined = 'purchaseorder';
 

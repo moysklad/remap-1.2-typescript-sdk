@@ -115,3 +115,6 @@ export function ByOperationsReserveToJSONTyped(value?: ByOperationsReserve | nul
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ByOperationsReserveEntityType: string | undefined = undefined;
+

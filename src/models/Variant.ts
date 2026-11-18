@@ -280,3 +280,6 @@ export function VariantToJSONTyped(value?: Omit<Variant, 'id'|'accountId'|'updat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const VariantEntityType: string | undefined = 'variant';
+

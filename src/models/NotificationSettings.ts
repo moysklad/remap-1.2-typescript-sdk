@@ -141,3 +141,6 @@ export function NotificationSettingsToJSONTyped(value?: NotificationSettings | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationSettingsEntityType: string | undefined = undefined;
+

@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { Meta } from './Meta.js';
+import {
+    MetaFromJSON,
+    MetaFromJSONTyped,
+    MetaToJSON,
+    MetaToJSONTyped,
+} from './Meta.js';
+
 import * as PayrollPaymentAbstractPolymorphicPayrollPaymentPaymentOut from './PayrollPaymentPaymentOut.js';
 import * as PayrollPaymentAbstractPolymorphicPayrollPaymentCashOut from './PayrollPaymentCashOut.js';
 /**
@@ -23,6 +31,12 @@ import * as PayrollPaymentAbstractPolymorphicPayrollPaymentCashOut from './Payro
  * @interface PayrollPaymentAbstract
  */
 export interface PayrollPaymentAbstract {
+    /**
+     * 
+     * @type {Meta}
+     * @memberof PayrollPaymentAbstract
+     */
+    meta: Meta;
     /**
      * Сумма, оплаченная по данному документу
      * @type {number}
@@ -50,6 +64,7 @@ function isPayrollPaymentAbstractPolymorphicBatchError(value: any): boolean {
  * Check if a given object implements the PayrollPaymentAbstract interface.
  */
 export function instanceOfPayrollPaymentAbstract(value: object): value is PayrollPaymentAbstract {
+    if (!('meta' in value) || value['meta'] === undefined) return false;
     if (!('linkedSum' in value) || value['linkedSum'] === undefined) return false;
     return true;
 }
@@ -76,6 +91,7 @@ export function PayrollPaymentAbstractFromJSONTyped(json: any, ignoreDiscriminat
         }
     }
     return {
+        'meta': MetaFromJSON(json['meta']),
         'linkedSum': json['linkedSum'],
     };
 }
@@ -102,7 +118,11 @@ export function PayrollPaymentAbstractToJSONTyped(value?: PayrollPaymentAbstract
         }
     }
     return {
+        'meta': MetaToJSON(value['meta']),
         'linkedSum': value['linkedSum'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PayrollPaymentAbstractEntityType: string | undefined = undefined;
 

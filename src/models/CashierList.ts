@@ -99,3 +99,6 @@ export function CashierListToJSONTyped(value?: CashierList | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CashierListEntityType: string | undefined = undefined;
+

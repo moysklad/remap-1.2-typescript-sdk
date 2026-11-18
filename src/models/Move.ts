@@ -439,3 +439,6 @@ export function MoveToJSONTyped(value?: Omit<Move, 'id'|'accountId'|'created'|'d
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MoveEntityType: string | undefined = 'move';
+

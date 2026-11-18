@@ -99,3 +99,6 @@ export function RetailSalesReturnPositionListToJSONTyped(value?: RetailSalesRetu
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailSalesReturnPositionListEntityType: string | undefined = undefined;
+

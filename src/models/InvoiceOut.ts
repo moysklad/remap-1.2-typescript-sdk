@@ -76,6 +76,13 @@ import {
     FileListToJSON,
     FileListToJSONTyped,
 } from './FileList.js';
+import type { InvoiceOutPayment } from './InvoiceOutPayment.js';
+import {
+    InvoiceOutPaymentFromJSON,
+    InvoiceOutPaymentFromJSONTyped,
+    InvoiceOutPaymentToJSON,
+    InvoiceOutPaymentToJSONTyped,
+} from './InvoiceOutPayment.js';
 import type { AttributeAbstract } from './AttributeAbstract.js';
 import {
     AttributeAbstractFromJSON,
@@ -111,13 +118,6 @@ import {
     ProjectToJSON,
     ProjectToJSONTyped,
 } from './Project.js';
-import type { RetailShiftPaymentsInner } from './RetailShiftPaymentsInner.js';
-import {
-    RetailShiftPaymentsInnerFromJSON,
-    RetailShiftPaymentsInnerFromJSONTyped,
-    RetailShiftPaymentsInnerToJSON,
-    RetailShiftPaymentsInnerToJSONTyped,
-} from './RetailShiftPaymentsInner.js';
 import type { Employee } from './Employee.js';
 import {
     EmployeeFromJSON,
@@ -140,12 +140,13 @@ import {
     ContractToJSONTyped,
 } from './Contract.js';
 
+import * as InvoiceOutPolymorphicParent from './EntityWithMeta.js';
 /**
  * Счет покупателя
  * @export
  * @interface InvoiceOut
  */
-export interface InvoiceOut {
+export interface InvoiceOutOwn {
     /**
      * 
      * @type {Meta}
@@ -388,11 +389,12 @@ export interface InvoiceOut {
     demands?: Array<Demand> | null;
     /**
      * Массив ссылок на связанные операции
-     * @type {Array<RetailShiftPaymentsInner>}
+     * @type {Array<InvoiceOutPayment>}
      * @memberof InvoiceOut
      */
-    payments?: Array<RetailShiftPaymentsInner> | null;
+    payments?: Array<InvoiceOutPayment> | null;
 }
+export type InvoiceOut = InvoiceOutOwn & InvoiceOutPolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -411,6 +413,7 @@ export function InvoiceOutFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         return json;
     }
     return {
+        ...InvoiceOutPolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -451,7 +454,7 @@ export function InvoiceOutFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'salesChannel': json['salesChannel'] == null ? undefined : SalesChannelFromJSON(json['salesChannel']),
         'customerOrder': json['customerOrder'] == null ? undefined : CustomerOrderFromJSON(json['customerOrder']),
         'demands': json['demands'] == null ? undefined : ((json['demands'] as Array<any>).map(DemandFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(RetailShiftPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(InvoiceOutPaymentFromJSON)),
     };
 }
 
@@ -464,6 +467,7 @@ export function InvoiceOutToJSONTyped(value?: Omit<InvoiceOut, 'id'|'accountId'|
         return value;
     }
     return {
+        ...InvoiceOutPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'name': value['name'],
         'code': value['code'],
@@ -493,7 +497,10 @@ export function InvoiceOutToJSONTyped(value?: Omit<InvoiceOut, 'id'|'accountId'|
         'salesChannel': SalesChannelToJSON(value['salesChannel']),
         'customerOrder': CustomerOrderToJSON(value['customerOrder']),
         'demands': value['demands'] == null ? undefined : ((value['demands'] as Array<any>).map(DemandToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(RetailShiftPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(InvoiceOutPaymentToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const InvoiceOutEntityType: string | undefined = 'invoiceout';
 

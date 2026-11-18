@@ -85,3 +85,6 @@ export function AgentDiscountToJSONTyped(value?: AgentDiscount | null, ignoreDis
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AgentDiscountEntityType: string | undefined = undefined;
+

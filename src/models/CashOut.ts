@@ -437,3 +437,6 @@ export function CashOutToJSONTyped(value?: Omit<CashOut, 'id'|'accountId'|'creat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CashOutEntityType: string | undefined = 'cashout';
+

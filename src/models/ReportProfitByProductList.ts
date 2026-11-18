@@ -99,3 +99,6 @@ export function ReportProfitByProductListToJSONTyped(value?: ReportProfitByProdu
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportProfitByProductListEntityType: string | undefined = undefined;
+

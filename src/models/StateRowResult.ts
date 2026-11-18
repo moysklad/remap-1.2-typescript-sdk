@@ -15,6 +15,7 @@
 import type { Errors } from './Errors.js';
 import {
     instanceOfErrors,
+    ErrorsEntityType,
     ErrorsFromJSON,
     ErrorsFromJSONTyped,
     ErrorsToJSON,
@@ -22,6 +23,7 @@ import {
 import type { State } from './State.js';
 import {
     instanceOfState,
+    StateEntityType,
     StateFromJSON,
     StateFromJSONTyped,
     StateToJSON,
@@ -34,6 +36,34 @@ import {
  */
 export type StateRowResult = Errors | State;
 
+function isStateRowResultBatchError(value: any): boolean {
+    return Array.isArray(value?.errors)
+        && value.errors.length > 0
+        && typeof value.errors[0]?.error === 'string';
+}
+
+function StateRowResultFromMetaType(json: any, ignoreDiscriminator: boolean): StateRowResult | undefined {
+    const metaType = json?.meta?.type;
+    if (typeof metaType !== 'string') {
+        return undefined;
+    }
+    if (ErrorsEntityType === metaType) {
+        return ErrorsFromJSONTyped(json, ignoreDiscriminator);
+    }
+    if (StateEntityType === metaType) {
+        return StateFromJSONTyped(json, ignoreDiscriminator);
+    }
+    return undefined;
+}
+
+export const StateRowResultEntityType: string | undefined = undefined;
+
+export function instanceOfStateRowResult(value: object): value is StateRowResult {
+    if (instanceOfErrors(value)) return true;
+    if (instanceOfState(value)) return true;
+    return false;
+}
+
 export function StateRowResultFromJSON(json: any): StateRowResult {
     return StateRowResultFromJSONTyped(json, false);
 }
@@ -44,6 +74,22 @@ export function StateRowResultFromJSONTyped(json: any, ignoreDiscriminator: bool
     }
     if (typeof json !== 'object') {
         return json;
+    }
+    if (!ignoreDiscriminator) {
+        if (isStateRowResultBatchError(json)) {
+            const errorConverters: Record<string, (value: any, ignoreDiscriminator: boolean) => any> = {
+                'Errors': ErrorsFromJSONTyped,
+                'State': StateFromJSONTyped,
+            };
+            const errorConverter = errorConverters['Errors'];
+            if (errorConverter !== undefined) {
+                return errorConverter(json, true);
+            }
+        }
+        const typed = StateRowResultFromMetaType(json, true);
+        if (typed !== undefined) {
+            return typed;
+        }
     }
     if (instanceOfErrors(json)) {
         return ErrorsFromJSONTyped(json, true);
@@ -65,6 +111,27 @@ export function StateRowResultToJSONTyped(value?: StateRowResult | null, ignoreD
     }
     if (typeof value !== 'object') {
         return value;
+    }
+    if (!ignoreDiscriminator) {
+        if (isStateRowResultBatchError(value)) {
+            const errorConverters: Record<string, (item: any) => any> = {
+                'Errors': ErrorsToJSON,
+                'State': StateToJSON,
+            };
+            const errorConverter = errorConverters['Errors'];
+            if (errorConverter !== undefined) {
+                return errorConverter(value);
+            }
+        }
+        const metaType = (value as any)?.meta?.type;
+        if (typeof metaType === 'string') {
+            if (ErrorsEntityType === metaType) {
+                return ErrorsToJSON(value as Errors);
+            }
+            if (StateEntityType === metaType) {
+                return StateToJSON(value as State);
+            }
+        }
     }
     if (instanceOfErrors(value)) {
         return ErrorsToJSON(value as Errors);

@@ -93,3 +93,6 @@ export function WebhookEventToJSONTyped(value?: WebhookEvent | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const WebhookEventEntityType: string | undefined = undefined;
+

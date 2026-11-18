@@ -52,7 +52,7 @@ export interface AttributeStoreEntity extends AttributeAbstract {
      * @type {Store}
      * @memberof AttributeStoreEntity
      */
-    value?: Store;
+    value?: Store | null;
 }
 
 
@@ -109,4 +109,7 @@ export function AttributeStoreEntityToJSONTyped(value?: AttributeStoreEntity | n
         'value': StoreToJSON(value['value']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeStoreEntityEntityType: string | undefined = undefined;
 

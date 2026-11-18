@@ -208,3 +208,6 @@ export function ConsignmentToJSONTyped(value?: Omit<Consignment, 'id'|'accountId
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ConsignmentEntityType: string | undefined = 'consignment';
+

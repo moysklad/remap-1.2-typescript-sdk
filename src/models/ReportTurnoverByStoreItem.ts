@@ -108,3 +108,6 @@ export function ReportTurnoverByStoreItemToJSONTyped(value?: ReportTurnoverBySto
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportTurnoverByStoreItemEntityType: string | undefined = undefined;
+

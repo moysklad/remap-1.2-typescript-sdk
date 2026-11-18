@@ -99,3 +99,6 @@ export function ReportSalesPlotSeriesListToJSONTyped(value?: ReportSalesPlotSeri
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportSalesPlotSeriesListEntityType: string | undefined = undefined;
+

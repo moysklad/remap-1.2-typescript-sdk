@@ -99,3 +99,6 @@ export function LossListToJSONTyped(value?: LossList | null, ignoreDiscriminator
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const LossListEntityType: string | undefined = undefined;
+

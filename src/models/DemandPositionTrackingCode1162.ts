@@ -75,3 +75,6 @@ export function DemandPositionTrackingCode1162ToJSONTyped(value?: Omit<DemandPos
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const DemandPositionTrackingCode1162EntityType: string | undefined = undefined;
+

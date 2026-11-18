@@ -182,3 +182,6 @@ export function LossPositionToJSONTyped(value?: Omit<LossPosition, 'accountId'|'
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const LossPositionEntityType: string | undefined = 'lossposition';
+

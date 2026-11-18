@@ -99,3 +99,6 @@ export function PrepaymentReturnListToJSONTyped(value?: PrepaymentReturnList | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PrepaymentReturnListEntityType: string | undefined = undefined;
+

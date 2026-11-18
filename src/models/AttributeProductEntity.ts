@@ -52,7 +52,7 @@ export interface AttributeProductEntity extends AttributeAbstract {
      * @type {EntityWithMeta}
      * @memberof AttributeProductEntity
      */
-    value?: EntityWithMeta;
+    value?: EntityWithMeta | null;
 }
 
 
@@ -109,4 +109,7 @@ export function AttributeProductEntityToJSONTyped(value?: AttributeProductEntity
         'value': EntityWithMetaToJSON(value['value']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeProductEntityEntityType: string | undefined = undefined;
 

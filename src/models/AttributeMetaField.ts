@@ -69,3 +69,6 @@ export function AttributeMetaFieldToJSONTyped(value?: AttributeMetaField | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeMetaFieldEntityType: string | undefined = undefined;
+

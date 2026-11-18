@@ -90,13 +90,6 @@ import {
     RetailShiftChequeToJSON,
     RetailShiftChequeToJSONTyped,
 } from './RetailShiftCheque.js';
-import type { RetailShiftPaymentsInner } from './RetailShiftPaymentsInner.js';
-import {
-    RetailShiftPaymentsInnerFromJSON,
-    RetailShiftPaymentsInnerFromJSONTyped,
-    RetailShiftPaymentsInnerToJSON,
-    RetailShiftPaymentsInnerToJSONTyped,
-} from './RetailShiftPaymentsInner.js';
 import type { Employee } from './Employee.js';
 import {
     EmployeeFromJSON,
@@ -111,20 +104,21 @@ import {
     RetailShiftOperationToJSON,
     RetailShiftOperationToJSONTyped,
 } from './RetailShiftOperation.js';
-import type { Contract } from './Contract.js';
+import type { RetailShiftPayment } from './RetailShiftPayment.js';
 import {
-    ContractFromJSON,
-    ContractFromJSONTyped,
-    ContractToJSON,
-    ContractToJSONTyped,
-} from './Contract.js';
+    RetailShiftPaymentFromJSON,
+    RetailShiftPaymentFromJSONTyped,
+    RetailShiftPaymentToJSON,
+    RetailShiftPaymentToJSONTyped,
+} from './RetailShiftPayment.js';
 
+import * as RetailShiftPolymorphicParent from './EntityWithMeta.js';
 /**
  * Розничная смена
  * @export
  * @interface RetailShift
  */
-export interface RetailShift {
+export interface RetailShiftOwn {
     /**
      * 
      * @type {Meta}
@@ -163,10 +157,10 @@ export interface RetailShift {
     retailStore?: RetailStore | null;
     /**
      * Связанные платежи
-     * @type {Array<RetailShiftPaymentsInner>}
+     * @type {Array<RetailShiftPayment>}
      * @memberof RetailShift
      */
-    payments?: Array<RetailShiftPaymentsInner> | null;
+    payments?: Array<RetailShiftPayment> | null;
     /**
      * Метаданные Банка-эквайера по операциям по карте
      * @type {Agent}
@@ -209,12 +203,6 @@ export interface RetailShift {
      * @memberof RetailShift
      */
     closeDate?: string | null;
-    /**
-     * Метаданные договора
-     * @type {Contract}
-     * @memberof RetailShift
-     */
-    readonly contract?: Contract | null;
     /**
      * Дата создания
      * @type {string}
@@ -361,19 +349,8 @@ export interface RetailShift {
      * @memberof RetailShift
      */
     readonly updated?: string;
-    /**
-     * Учитывается ли НДС
-     * @type {boolean}
-     * @memberof RetailShift
-     */
-    readonly vatEnabled?: boolean;
-    /**
-     * Включен ли НДС в цену
-     * @type {boolean}
-     * @memberof RetailShift
-     */
-    vatIncluded?: boolean;
 }
+export type RetailShift = RetailShiftOwn & RetailShiftPolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -392,13 +369,14 @@ export function RetailShiftFromJSONTyped(json: any, ignoreDiscriminator: boolean
         return json;
     }
     return {
+        ...RetailShiftPolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
         'name': json['name'] == null ? undefined : json['name'],
         'moment': json['moment'] == null ? undefined : json['moment'],
         'retailStore': json['retailStore'] == null ? undefined : RetailStoreFromJSON(json['retailStore']),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(RetailShiftPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(RetailShiftPaymentFromJSON)),
         'acquire': json['acquire'] == null ? undefined : AgentFromJSON(json['acquire']),
         'agentAccount': json['agentAccount'] == null ? undefined : AccountFromJSON(json['agentAccount']),
         'attributes': json['attributes'] == null ? undefined : ((json['attributes'] as Array<any>).map(AttributeAbstractFromJSON)),
@@ -406,7 +384,6 @@ export function RetailShiftFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'bankPercent': json['bankPercent'] == null ? undefined : json['bankPercent'],
         'cheque': json['cheque'] == null ? undefined : RetailShiftChequeFromJSON(json['cheque']),
         'closeDate': json['closeDate'] == null ? undefined : json['closeDate'],
-        'contract': json['contract'] == null ? undefined : ContractFromJSON(json['contract']),
         'created': json['created'] == null ? undefined : json['created'],
         'deleted': json['deleted'] == null ? undefined : json['deleted'],
         'description': json['description'] == null ? undefined : json['description'],
@@ -431,8 +408,6 @@ export function RetailShiftFromJSONTyped(json: any, ignoreDiscriminator: boolean
         'store': json['store'] == null ? undefined : StoreFromJSON(json['store']),
         'syncId': json['syncId'] == null ? undefined : json['syncId'],
         'updated': json['updated'] == null ? undefined : json['updated'],
-        'vatEnabled': json['vatEnabled'] == null ? undefined : json['vatEnabled'],
-        'vatIncluded': json['vatIncluded'] == null ? undefined : json['vatIncluded'],
     };
 }
 
@@ -440,16 +415,17 @@ export function RetailShiftToJSON(json: any): RetailShift {
     return RetailShiftToJSONTyped(json, false);
 }
 
-export function RetailShiftToJSONTyped(value?: Omit<RetailShift, 'id'|'accountId'|'agentAccount'|'contract'|'created'|'deleted'|'operations'|'paymentOperations'|'printed'|'proceedsCash'|'proceedsNoCash'|'published'|'receivedCash'|'receivedNoCash'|'updated'|'vatEnabled'> | null, ignoreDiscriminator: boolean = false): any {
+export function RetailShiftToJSONTyped(value?: Omit<RetailShift, 'id'|'accountId'|'agentAccount'|'created'|'deleted'|'operations'|'paymentOperations'|'printed'|'proceedsCash'|'proceedsNoCash'|'published'|'receivedCash'|'receivedNoCash'|'updated'> | null, ignoreDiscriminator: boolean = false): any {
     if (value == null) {
         return value;
     }
     return {
+        ...RetailShiftPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'name': value['name'],
         'moment': value['moment'],
         'retailStore': RetailStoreToJSON(value['retailStore']),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(RetailShiftPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(RetailShiftPaymentToJSON)),
         'acquire': AgentToJSON(value['acquire']),
         'attributes': value['attributes'] == null ? undefined : ((value['attributes'] as Array<any>).map(AttributeAbstractToJSON)),
         'bankComission': value['bankComission'],
@@ -469,7 +445,9 @@ export function RetailShiftToJSONTyped(value?: Omit<RetailShift, 'id'|'accountId
         'shared': value['shared'],
         'store': StoreToJSON(value['store']),
         'syncId': value['syncId'],
-        'vatIncluded': value['vatIncluded'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailShiftEntityType: string | undefined = 'retailshift';
 

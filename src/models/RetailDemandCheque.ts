@@ -95,3 +95,6 @@ export function RetailDemandChequeToJSONTyped(value?: Omit<RetailDemandCheque, '
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailDemandChequeEntityType: string | undefined = undefined;
+

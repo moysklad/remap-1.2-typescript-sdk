@@ -69,3 +69,6 @@ export function AccumulationDiscountLevelsInnerToJSONTyped(value?: AccumulationD
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AccumulationDiscountLevelsInnerEntityType: string | undefined = undefined;
+

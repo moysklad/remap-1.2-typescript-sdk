@@ -85,3 +85,6 @@ export function CurrencyMajorUnitToJSONTyped(value?: CurrencyMajorUnit | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CurrencyMajorUnitEntityType: string | undefined = undefined;
+

@@ -99,3 +99,6 @@ export function InternalOrderPositionListToJSONTyped(value?: InternalOrderPositi
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const InternalOrderPositionListEntityType: string | undefined = undefined;
+

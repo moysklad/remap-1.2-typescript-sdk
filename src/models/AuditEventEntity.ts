@@ -69,3 +69,6 @@ export function AuditEventEntityToJSONTyped(value?: AuditEventEntity | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AuditEventEntityEntityType: string | undefined = undefined;
+

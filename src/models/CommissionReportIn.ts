@@ -83,13 +83,6 @@ import {
     ProjectToJSON,
     ProjectToJSONTyped,
 } from './Project.js';
-import type { RetailShiftPaymentsInner } from './RetailShiftPaymentsInner.js';
-import {
-    RetailShiftPaymentsInnerFromJSON,
-    RetailShiftPaymentsInnerFromJSONTyped,
-    RetailShiftPaymentsInnerToJSON,
-    RetailShiftPaymentsInnerToJSONTyped,
-} from './RetailShiftPaymentsInner.js';
 import type { Employee } from './Employee.js';
 import {
     EmployeeFromJSON,
@@ -104,6 +97,13 @@ import {
     StateToJSON,
     StateToJSONTyped,
 } from './State.js';
+import type { CommissionReportInPayment } from './CommissionReportInPayment.js';
+import {
+    CommissionReportInPaymentFromJSON,
+    CommissionReportInPaymentFromJSONTyped,
+    CommissionReportInPaymentToJSON,
+    CommissionReportInPaymentToJSONTyped,
+} from './CommissionReportInPayment.js';
 import type { CommissionReportInReturnedPositionList } from './CommissionReportInReturnedPositionList.js';
 import {
     CommissionReportInReturnedPositionListFromJSON,
@@ -394,10 +394,10 @@ export interface CommissionReportInOwn {
     vatSum?: number;
     /**
      * Массив ссылок на связанные платежи
-     * @type {Array<RetailShiftPaymentsInner>}
+     * @type {Array<CommissionReportInPayment>}
      * @memberof CommissionReportIn
      */
-    payments?: Array<RetailShiftPaymentsInner> | null;
+    payments?: Array<CommissionReportInPayment> | null;
 }
 export type CommissionReportIn = CommissionReportInOwn & CommissionReportInPolymorphicParent.EntityWithMeta;
 
@@ -461,7 +461,7 @@ export function CommissionReportInFromJSONTyped(json: any, ignoreDiscriminator: 
         'vatEnabled': json['vatEnabled'] == null ? undefined : json['vatEnabled'],
         'vatIncluded': json['vatIncluded'] == null ? undefined : json['vatIncluded'],
         'vatSum': json['vatSum'] == null ? undefined : json['vatSum'],
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(RetailShiftPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(CommissionReportInPaymentFromJSON)),
     };
 }
 
@@ -508,7 +508,10 @@ export function CommissionReportInToJSONTyped(value?: Omit<CommissionReportIn, '
         'vatEnabled': value['vatEnabled'],
         'vatIncluded': value['vatIncluded'],
         'vatSum': value['vatSum'],
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(RetailShiftPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(CommissionReportInPaymentToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CommissionReportInEntityType: string | undefined = 'commissionreportin';
 

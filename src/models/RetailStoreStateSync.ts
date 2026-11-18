@@ -69,3 +69,6 @@ export function RetailStoreStateSyncToJSONTyped(value?: RetailStoreStateSync | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreStateSyncEntityType: string | undefined = undefined;
+

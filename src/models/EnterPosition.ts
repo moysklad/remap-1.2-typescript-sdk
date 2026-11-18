@@ -204,3 +204,6 @@ export function EnterPositionToJSONTyped(value?: Omit<EnterPosition, 'accountId'
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EnterPositionEntityType: string | undefined = 'enterposition';
+

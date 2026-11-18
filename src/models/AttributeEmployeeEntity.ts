@@ -52,7 +52,7 @@ export interface AttributeEmployeeEntity extends AttributeAbstract {
      * @type {Employee}
      * @memberof AttributeEmployeeEntity
      */
-    value?: Employee;
+    value?: Employee | null;
 }
 
 
@@ -109,4 +109,7 @@ export function AttributeEmployeeEntityToJSONTyped(value?: AttributeEmployeeEnti
         'value': EmployeeToJSON(value['value']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeEmployeeEntityEntityType: string | undefined = undefined;
 

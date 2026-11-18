@@ -69,3 +69,6 @@ export function AssortmentSettingsUniqueCodeRulesToJSONTyped(value?: AssortmentS
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AssortmentSettingsUniqueCodeRulesEntityType: string | undefined = undefined;
+

@@ -125,3 +125,6 @@ export function AttributeMetaInfoToJSONTyped(value?: AttributeMetaInfo | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeMetaInfoEntityType: string | undefined = undefined;
+

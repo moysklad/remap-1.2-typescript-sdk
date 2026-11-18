@@ -99,3 +99,6 @@ export function RetailDemandListToJSONTyped(value?: RetailDemandList | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailDemandListEntityType: string | undefined = undefined;
+

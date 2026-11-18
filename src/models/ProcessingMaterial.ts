@@ -120,3 +120,6 @@ export function ProcessingMaterialToJSONTyped(value?: Omit<ProcessingMaterial, '
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingMaterialEntityType: string | undefined = 'processingpositionmaterial';
+

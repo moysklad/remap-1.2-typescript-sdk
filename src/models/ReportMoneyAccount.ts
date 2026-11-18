@@ -77,3 +77,6 @@ export function ReportMoneyAccountToJSONTyped(value?: ReportMoneyAccount | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportMoneyAccountEntityType: string | undefined = undefined;
+

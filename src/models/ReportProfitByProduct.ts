@@ -173,3 +173,6 @@ export function ReportProfitByProductToJSONTyped(value?: ReportProfitByProduct |
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportProfitByProductEntityType: string | undefined = undefined;
+

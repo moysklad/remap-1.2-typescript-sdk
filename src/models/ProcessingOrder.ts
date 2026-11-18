@@ -262,7 +262,7 @@ export interface ProcessingOrderOwn {
      */
     files?: FileList | null;
     /**
-     * Позиции Заказа на производство
+     * 
      * @type {ProcessingOrderPositionList}
      * @memberof ProcessingOrder
      */
@@ -326,7 +326,7 @@ export function ProcessingOrderFromJSONTyped(json: any, ignoreDiscriminator: boo
         'group': json['group'] == null ? undefined : GroupFromJSON(json['group']),
         'attributes': json['attributes'] == null ? undefined : ((json['attributes'] as Array<any>).map(AttributeAbstractFromJSON)),
         'files': json['files'] == null ? undefined : FileListFromJSON(json['files']),
-        'positions': json['positions'] == null ? undefined : json['positions'],
+        'positions': json['positions'] == null ? undefined : ProcessingOrderPositionListFromJSON(json['positions']),
         'quantity': json['quantity'] == null ? undefined : json['quantity'],
         'processings': json['processings'] == null ? undefined : ((json['processings'] as Array<any>).map(ProcessingFromJSON)),
     };
@@ -360,9 +360,12 @@ export function ProcessingOrderToJSONTyped(value?: Omit<ProcessingOrder, 'id'|'a
         'group': GroupToJSON(value['group']),
         'attributes': value['attributes'] == null ? undefined : ((value['attributes'] as Array<any>).map(AttributeAbstractToJSON)),
         'files': FileListToJSON(value['files']),
-        'positions': value['positions'],
+        'positions': ProcessingOrderPositionListToJSON(value['positions']),
         'quantity': value['quantity'],
         'processings': value['processings'] == null ? undefined : ((value['processings'] as Array<any>).map(ProcessingToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingOrderEntityType: string | undefined = 'processingorder';
 

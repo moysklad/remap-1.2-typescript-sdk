@@ -69,3 +69,6 @@ export function ProcessingProcessPositionNextPositionsInnerToJSONTyped(value?: P
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingProcessPositionNextPositionsInnerEntityType: string | undefined = undefined;
+

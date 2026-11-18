@@ -322,3 +322,6 @@ export function RetailShiftOperationRetailDrawerCashOutToJSONTyped(value?: Omit<
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailShiftOperationRetailDrawerCashOutEntityType: string | undefined = undefined;
+

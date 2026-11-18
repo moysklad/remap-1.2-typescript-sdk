@@ -99,3 +99,6 @@ export function ProjectListToJSONTyped(value?: ProjectList | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProjectListEntityType: string | undefined = undefined;
+

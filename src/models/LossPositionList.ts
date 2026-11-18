@@ -99,3 +99,6 @@ export function LossPositionListToJSONTyped(value?: LossPositionList | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const LossPositionListEntityType: string | undefined = undefined;
+

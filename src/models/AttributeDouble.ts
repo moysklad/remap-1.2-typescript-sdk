@@ -45,7 +45,7 @@ export interface AttributeDouble extends AttributeAbstract {
      * @type {number}
      * @memberof AttributeDouble
      */
-    value?: number;
+    value?: number | null;
 }
 
 
@@ -102,4 +102,7 @@ export function AttributeDoubleToJSONTyped(value?: AttributeDouble | null, ignor
         'value': value['value'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeDoubleEntityType: string | undefined = undefined;
 

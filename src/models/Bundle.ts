@@ -111,13 +111,6 @@ import {
     SalePriceToJSON,
     SalePriceToJSONTyped,
 } from './SalePrice.js';
-import type { Pack } from './Pack.js';
-import {
-    PackFromJSON,
-    PackFromJSONTyped,
-    PackToJSON,
-    PackToJSONTyped,
-} from './Pack.js';
 
 import * as BundlePolymorphicParent from './ProductMarker.js';
 /**
@@ -331,23 +324,11 @@ export interface BundleOwn {
      */
     barcodes?: Array<Barcode> | null;
     /**
-     * Упаковки Комплекта
-     * @type {Array<Pack>}
-     * @memberof Bundle
-     */
-    packs?: Array<Pack> | null;
-    /**
      * Цены продажи
      * @type {Array<SalePrice>}
      * @memberof Bundle
      */
     salePrices?: Array<SalePrice> | null;
-    /**
-     * 
-     * @type {Price}
-     * @memberof Bundle
-     */
-    buyPrice?: Price;
     /**
      * 
      * @type {Price}
@@ -367,7 +348,7 @@ export interface BundleOwn {
      */
     attributes?: Array<AttributeAbstract> | null;
     /**
-     * Массив компонентов Комплекта
+     * 
      * @type {BundleComponentList}
      * @memberof Bundle
      */
@@ -427,13 +408,11 @@ export function BundleFromJSONTyped(json: any, ignoreDiscriminator: boolean): Bu
         'images': json['images'] == null ? undefined : ImageListFromJSON(json['images']),
         'files': json['files'] == null ? undefined : FileListFromJSON(json['files']),
         'barcodes': json['barcodes'] == null ? undefined : ((json['barcodes'] as Array<any>).map(BarcodeFromJSON)),
-        'packs': json['packs'] == null ? undefined : ((json['packs'] as Array<any>).map(PackFromJSON)),
         'salePrices': json['salePrices'] == null ? undefined : ((json['salePrices'] as Array<any>).map(SalePriceFromJSON)),
-        'buyPrice': json['buyPrice'] == null ? undefined : PriceFromJSON(json['buyPrice']),
         'minPrice': json['minPrice'] == null ? undefined : PriceFromJSON(json['minPrice']),
         'overhead': json['overhead'] == null ? undefined : BundleOverheadFromJSON(json['overhead']),
         'attributes': json['attributes'] == null ? undefined : ((json['attributes'] as Array<any>).map(AttributeAbstractFromJSON)),
-        'components': json['components'] == null ? undefined : json['components'],
+        'components': json['components'] == null ? undefined : BundleComponentListFromJSON(json['components']),
     };
 }
 
@@ -475,13 +454,14 @@ export function BundleToJSONTyped(value?: Omit<Bundle, 'id'|'accountId'|'updated
         'images': ImageListToJSON(value['images']),
         'files': FileListToJSON(value['files']),
         'barcodes': value['barcodes'] == null ? undefined : ((value['barcodes'] as Array<any>).map(BarcodeToJSON)),
-        'packs': value['packs'] == null ? undefined : ((value['packs'] as Array<any>).map(PackToJSON)),
         'salePrices': value['salePrices'] == null ? undefined : ((value['salePrices'] as Array<any>).map(SalePriceToJSON)),
-        'buyPrice': PriceToJSON(value['buyPrice']),
         'minPrice': PriceToJSON(value['minPrice']),
         'overhead': BundleOverheadToJSON(value['overhead']),
         'attributes': value['attributes'] == null ? undefined : ((value['attributes'] as Array<any>).map(AttributeAbstractToJSON)),
-        'components': value['components'],
+        'components': BundleComponentListToJSON(value['components']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const BundleEntityType: string | undefined = 'bundle';
 

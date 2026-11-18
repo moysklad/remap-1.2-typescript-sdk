@@ -45,7 +45,7 @@ export interface AttributeLong extends AttributeAbstract {
      * @type {number}
      * @memberof AttributeLong
      */
-    value?: number;
+    value?: number | null;
 }
 
 
@@ -102,4 +102,7 @@ export function AttributeLongToJSONTyped(value?: AttributeLong | null, ignoreDis
         'value': value['value'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeLongEntityType: string | undefined = undefined;
 

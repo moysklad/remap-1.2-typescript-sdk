@@ -20,6 +20,13 @@ import {
     MetaToJSON,
     MetaToJSONTyped,
 } from './Meta.js';
+import type { DiscountAssortmentItem } from './DiscountAssortmentItem.js';
+import {
+    DiscountAssortmentItemFromJSON,
+    DiscountAssortmentItemFromJSONTyped,
+    DiscountAssortmentItemToJSON,
+    DiscountAssortmentItemToJSONTyped,
+} from './DiscountAssortmentItem.js';
 import type { ProductFolder } from './ProductFolder.js';
 import {
     ProductFolderFromJSON,
@@ -53,6 +60,12 @@ export interface PersonalDiscountOwn {
      * @memberof PersonalDiscount
      */
     productFolders?: Array<ProductFolder>;
+    /**
+     * Массив метаданных товаров, услуг и модификаций
+     * @type {Array<DiscountAssortmentItem>}
+     * @memberof PersonalDiscount
+     */
+    assortment?: Array<DiscountAssortmentItem> | null;
 }
 export type PersonalDiscount = PersonalDiscountOwn & PersonalDiscountPolymorphicParent.DiscountAbstract;
 
@@ -77,6 +90,7 @@ export function PersonalDiscountFromJSONTyped(json: any, ignoreDiscriminator: bo
         'id': json['id'] == null ? undefined : json['id'],
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'productFolders': json['productFolders'] == null ? undefined : ((json['productFolders'] as Array<any>).map(ProductFolderFromJSON)),
+        'assortment': json['assortment'] == null ? undefined : ((json['assortment'] as Array<any>).map(DiscountAssortmentItemFromJSON)),
     };
 }
 
@@ -92,6 +106,10 @@ export function PersonalDiscountToJSONTyped(value?: Omit<PersonalDiscount, 'id'>
         ...PersonalDiscountPolymorphicParent.DiscountAbstractToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'productFolders': value['productFolders'] == null ? undefined : ((value['productFolders'] as Array<any>).map(ProductFolderToJSON)),
+        'assortment': value['assortment'] == null ? undefined : ((value['assortment'] as Array<any>).map(DiscountAssortmentItemToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PersonalDiscountEntityType: string | undefined = 'personaldiscount';
 

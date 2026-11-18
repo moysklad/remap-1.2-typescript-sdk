@@ -21,8 +21,11 @@ import {
     MetaToJSONTyped,
 } from './Meta.js';
 
+import * as BonusTransactionParentDocumentPolymorphicBonusTransactionParentRetailDemand from './BonusTransactionParentRetailDemand.js';
+import * as BonusTransactionParentDocumentPolymorphicBonusTransactionParentRetailSalesReturn from './BonusTransactionParentRetailSalesReturn.js';
 /**
- * Метаданные связанного документа бонусной операции
+ * Документ бонусной операции: розничная продажа или розничный возврат.
+ * 
  * @export
  * @interface BonusTransactionParentDocument
  */
@@ -32,14 +35,29 @@ export interface BonusTransactionParentDocument {
      * @type {Meta}
      * @memberof BonusTransactionParentDocument
      */
-    meta?: Meta;
+    meta: Meta;
 }
 
+
+function readBonusTransactionParentDocumentPolymorphicDiscriminator(value: any): unknown {
+    const path = 'meta.type'.replace(/^\//, '').replace(/\//g, '.');
+    return path.split('.').filter(Boolean).reduce(
+        (current: any, segment: string) => current == null ? undefined : current[segment],
+        value,
+    );
+}
+
+function isBonusTransactionParentDocumentPolymorphicBatchError(value: any): boolean {
+    return Array.isArray(value?.errors)
+        && value.errors.length > 0
+        && typeof value.errors[0]?.error === 'string';
+}
 
 /**
  * Check if a given object implements the BonusTransactionParentDocument interface.
  */
 export function instanceOfBonusTransactionParentDocument(value: object): value is BonusTransactionParentDocument {
+    if (!('meta' in value) || value['meta'] === undefined) return false;
     return true;
 }
 
@@ -51,8 +69,21 @@ export function BonusTransactionParentDocumentFromJSONTyped(json: any, ignoreDis
     if (json == null) {
         return json;
     }
+    if (!ignoreDiscriminator) {
+        const discriminator = readBonusTransactionParentDocumentPolymorphicDiscriminator(json);
+        const converters: Record<string, (value: any) => any> = {
+            'retaildemand': BonusTransactionParentDocumentPolymorphicBonusTransactionParentRetailDemand.BonusTransactionParentRetailDemandFromJSON,
+            'retailsalesreturn': BonusTransactionParentDocumentPolymorphicBonusTransactionParentRetailSalesReturn.BonusTransactionParentRetailSalesReturnFromJSON,
+        };
+        const converter = typeof discriminator === 'string'
+            ? converters[discriminator] ?? converters['undefined']
+            : undefined;
+        if (converter !== undefined) {
+            return converter(json);
+        }
+    }
     return {
-        'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
+        'meta': MetaFromJSON(json['meta']),
     };
 }
 
@@ -64,8 +95,24 @@ export function BonusTransactionParentDocumentToJSONTyped(value?: BonusTransacti
     if (value == null) {
         return value;
     }
+    if (!ignoreDiscriminator) {
+        const discriminator = readBonusTransactionParentDocumentPolymorphicDiscriminator(value);
+        const converters: Record<string, (item: any) => any> = {
+            'retaildemand': BonusTransactionParentDocumentPolymorphicBonusTransactionParentRetailDemand.BonusTransactionParentRetailDemandToJSON,
+            'retailsalesreturn': BonusTransactionParentDocumentPolymorphicBonusTransactionParentRetailSalesReturn.BonusTransactionParentRetailSalesReturnToJSON,
+        };
+        const converter = typeof discriminator === 'string'
+            ? converters[discriminator] ?? converters['undefined']
+            : undefined;
+        if (converter !== undefined) {
+            return converter(value);
+        }
+    }
     return {
         'meta': MetaToJSON(value['meta']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const BonusTransactionParentDocumentEntityType: string | undefined = undefined;
 

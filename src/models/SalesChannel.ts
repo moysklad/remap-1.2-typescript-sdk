@@ -180,3 +180,6 @@ export function SalesChannelToJSONTyped(value?: Omit<SalesChannel, 'id'|'account
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SalesChannelEntityType: string | undefined = 'saleschannel';
+

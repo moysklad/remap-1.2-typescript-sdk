@@ -61,3 +61,6 @@ export function ActivateEmployee200ResponseToJSONTyped(value?: ActivateEmployee2
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ActivateEmployee200ResponseEntityType: string | undefined = undefined;
+

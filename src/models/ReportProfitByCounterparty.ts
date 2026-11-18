@@ -157,3 +157,6 @@ export function ReportProfitByCounterpartyToJSONTyped(value?: ReportProfitByCoun
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportProfitByCounterpartyEntityType: string | undefined = undefined;
+

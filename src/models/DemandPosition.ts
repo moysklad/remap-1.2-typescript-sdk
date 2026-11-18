@@ -253,3 +253,6 @@ export function DemandPositionToJSONTyped(value?: Omit<DemandPosition, 'accountI
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const DemandPositionEntityType: string | undefined = 'demandposition';
+

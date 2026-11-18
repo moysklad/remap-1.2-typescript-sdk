@@ -314,3 +314,6 @@ export function RetailDrawerCashInToJSONTyped(value?: Omit<RetailDrawerCashIn, '
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailDrawerCashInEntityType: string | undefined = 'retaildrawercashin';
+

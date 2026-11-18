@@ -108,3 +108,6 @@ export function RetailStoreEnvironmentToJSONTyped(value?: RetailStoreEnvironment
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreEnvironmentEntityType: string | undefined = undefined;
+

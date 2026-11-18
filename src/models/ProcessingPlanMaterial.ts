@@ -155,3 +155,6 @@ export function ProcessingPlanMaterialToJSONTyped(value?: Omit<ProcessingPlanMat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingPlanMaterialEntityType: string | undefined = 'processingplanmaterial';
+

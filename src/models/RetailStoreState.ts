@@ -107,3 +107,6 @@ export function RetailStoreStateToJSONTyped(value?: RetailStoreState | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreStateEntityType: string | undefined = undefined;
+

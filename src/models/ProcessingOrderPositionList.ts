@@ -99,3 +99,6 @@ export function ProcessingOrderPositionListToJSONTyped(value?: ProcessingOrderPo
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingOrderPositionListEntityType: string | undefined = undefined;
+

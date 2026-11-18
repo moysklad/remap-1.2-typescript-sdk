@@ -99,3 +99,6 @@ export function InvoiceOutListToJSONTyped(value?: InvoiceOutList | null, ignoreD
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const InvoiceOutListEntityType: string | undefined = undefined;
+

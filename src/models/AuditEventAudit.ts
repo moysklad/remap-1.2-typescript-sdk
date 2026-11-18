@@ -69,3 +69,6 @@ export function AuditEventAuditToJSONTyped(value?: AuditEventAudit | null, ignor
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AuditEventAuditEntityType: string | undefined = undefined;
+

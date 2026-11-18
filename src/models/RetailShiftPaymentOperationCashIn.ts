@@ -406,3 +406,6 @@ export function RetailShiftPaymentOperationCashInToJSONTyped(value?: Omit<Retail
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailShiftPaymentOperationCashInEntityType: string | undefined = undefined;
+

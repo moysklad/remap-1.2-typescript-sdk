@@ -206,3 +206,6 @@ export function CurrencyToJSONTyped(value?: Omit<Currency, 'id'> | null, ignoreD
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CurrencyEntityType: string | undefined = 'currency';
+

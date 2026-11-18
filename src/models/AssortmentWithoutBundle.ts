@@ -400,6 +400,12 @@ export interface AssortmentWithoutBundle {
      */
     attributes?: Array<AttributeAbstract> | null;
     /**
+     * Неснижаемый остаток. Для очистки передайте null.
+     * @type {number}
+     * @memberof AssortmentWithoutBundle
+     */
+    minimumBalance?: number | null;
+    /**
      * Неснижаемый остаток. Не выводится по умолчанию.
      * Для получения передайте параметр `?fields=minimumStock`.
      * 
@@ -563,6 +569,7 @@ export function AssortmentWithoutBundleFromJSONTyped(json: any, ignoreDiscrimina
         'paymentItemType': json['paymentItemType'] == null ? undefined : json['paymentItemType'],
         'taxSystem': json['taxSystem'] == null ? undefined : json['taxSystem'],
         'attributes': json['attributes'] == null ? undefined : ((json['attributes'] as Array<any>).map(AttributeAbstractFromJSON)),
+        'minimumBalance': json['minimumBalance'] == null ? undefined : json['minimumBalance'],
         'minimumStock': json['minimumStock'] == null ? undefined : MinimumStockAbstractFromJSON(json['minimumStock']),
         'minPrice': json['minPrice'] == null ? undefined : PriceFromJSON(json['minPrice']),
         'weighed': json['weighed'] == null ? undefined : json['weighed'],
@@ -623,6 +630,7 @@ export function AssortmentWithoutBundleToJSONTyped(value?: Omit<AssortmentWithou
         'paymentItemType': value['paymentItemType'],
         'taxSystem': value['taxSystem'],
         'attributes': value['attributes'] == null ? undefined : ((value['attributes'] as Array<any>).map(AttributeAbstractToJSON)),
+        'minimumBalance': value['minimumBalance'],
         'minimumStock': MinimumStockAbstractToJSON(value['minimumStock']),
         'minPrice': PriceToJSON(value['minPrice']),
         'weighed': value['weighed'],
@@ -642,4 +650,7 @@ export function AssortmentWithoutBundleToJSONTyped(value?: Omit<AssortmentWithou
         'quantity': value['quantity'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AssortmentWithoutBundleEntityType: string | undefined = undefined;
 

@@ -99,3 +99,6 @@ export function EnterPositionListToJSONTyped(value?: EnterPositionList | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EnterPositionListEntityType: string | undefined = undefined;
+

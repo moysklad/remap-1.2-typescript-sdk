@@ -134,3 +134,6 @@ export function ModelErrorToJSONTyped(value?: ModelError | null, ignoreDiscrimin
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ModelErrorEntityType: string | undefined = undefined;
+

@@ -99,3 +99,6 @@ export function CashInListToJSONTyped(value?: CashInList | null, ignoreDiscrimin
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CashInListEntityType: string | undefined = undefined;
+

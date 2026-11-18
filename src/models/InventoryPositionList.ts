@@ -99,3 +99,6 @@ export function InventoryPositionListToJSONTyped(value?: InventoryPositionList |
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const InventoryPositionListEntityType: string | undefined = undefined;
+

@@ -174,3 +174,6 @@ export function RetailSalesReturnPositionToJSONTyped(value?: Omit<RetailSalesRet
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailSalesReturnPositionEntityType: string | undefined = 'salesreturnposition';
+

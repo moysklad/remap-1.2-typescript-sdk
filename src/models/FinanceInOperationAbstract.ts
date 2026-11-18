@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { Meta } from './Meta.js';
+import {
+    MetaFromJSON,
+    MetaFromJSONTyped,
+    MetaToJSON,
+    MetaToJSONTyped,
+} from './Meta.js';
+
 import * as FinanceInOperationAbstractPolymorphicFinanceInOperationCustomerOrder from './FinanceInOperationCustomerOrder.js';
 import * as FinanceInOperationAbstractPolymorphicFinanceInOperationPurchaseReturn from './FinanceInOperationPurchaseReturn.js';
 import * as FinanceInOperationAbstractPolymorphicFinanceInOperationDemand from './FinanceInOperationDemand.js';
@@ -29,6 +37,12 @@ import * as FinanceInOperationAbstractPolymorphicFinanceInOperationRetailShift f
  * @interface FinanceInOperationAbstract
  */
 export interface FinanceInOperationAbstract {
+    /**
+     * 
+     * @type {Meta}
+     * @memberof FinanceInOperationAbstract
+     */
+    meta: Meta;
     /**
      * Сумма, оплаченная по данному документу
      * @type {number}
@@ -56,6 +70,7 @@ function isFinanceInOperationAbstractPolymorphicBatchError(value: any): boolean 
  * Check if a given object implements the FinanceInOperationAbstract interface.
  */
 export function instanceOfFinanceInOperationAbstract(value: object): value is FinanceInOperationAbstract {
+    if (!('meta' in value) || value['meta'] === undefined) return false;
     if (!('linkedSum' in value) || value['linkedSum'] === undefined) return false;
     return true;
 }
@@ -86,6 +101,7 @@ export function FinanceInOperationAbstractFromJSONTyped(json: any, ignoreDiscrim
         }
     }
     return {
+        'meta': MetaFromJSON(json['meta']),
         'linkedSum': json['linkedSum'],
     };
 }
@@ -116,7 +132,11 @@ export function FinanceInOperationAbstractToJSONTyped(value?: FinanceInOperation
         }
     }
     return {
+        'meta': MetaToJSON(value['meta']),
         'linkedSum': value['linkedSum'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FinanceInOperationAbstractEntityType: string | undefined = undefined;
 

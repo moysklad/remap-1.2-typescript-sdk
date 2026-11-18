@@ -99,3 +99,6 @@ export function SalesChannelListToJSONTyped(value?: SalesChannelList | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SalesChannelListEntityType: string | undefined = undefined;
+

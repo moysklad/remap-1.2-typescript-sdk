@@ -69,3 +69,6 @@ export function RetailStoreEnvironmentChequePrinterFiscalMemoryToJSONTyped(value
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreEnvironmentChequePrinterFiscalMemoryEntityType: string | undefined = undefined;
+

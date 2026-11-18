@@ -67,3 +67,6 @@ export function NotificationDiffValueToJSONTyped(value?: Omit<NotificationDiffVa
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationDiffValueEntityType: string | undefined = undefined;
+

@@ -134,3 +134,6 @@ export function ExpenseItemToJSONTyped(value?: Omit<ExpenseItem, 'id'|'accountId
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ExpenseItemEntityType: string | undefined = 'expenseitem';
+

@@ -158,3 +158,6 @@ export function InvoiceOutPositionToJSONTyped(value?: Omit<InvoiceOutPosition, '
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const InvoiceOutPositionEntityType: string | undefined = 'invoiceposition';
+

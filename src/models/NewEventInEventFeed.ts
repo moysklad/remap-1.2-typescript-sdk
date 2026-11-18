@@ -72,3 +72,6 @@ export function NewEventInEventFeedToJSONTyped(value?: Omit<NewEventInEventFeed,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NewEventInEventFeedEntityType: string | undefined = undefined;
+

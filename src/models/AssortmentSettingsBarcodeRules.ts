@@ -77,3 +77,6 @@ export function AssortmentSettingsBarcodeRulesToJSONTyped(value?: AssortmentSett
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AssortmentSettingsBarcodeRulesEntityType: string | undefined = undefined;
+

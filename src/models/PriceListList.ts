@@ -99,3 +99,6 @@ export function PriceListListToJSONTyped(value?: PriceListList | null, ignoreDis
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PriceListListEntityType: string | undefined = undefined;
+

@@ -114,3 +114,6 @@ export function StateToJSONTyped(value?: Omit<State, 'id'|'accountId'|'entityTyp
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StateEntityType: string | undefined = 'state';
+

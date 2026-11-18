@@ -101,3 +101,6 @@ export function NotificationTaskDiffToJSONTyped(value?: NotificationTaskDiff | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationTaskDiffEntityType: string | undefined = undefined;
+

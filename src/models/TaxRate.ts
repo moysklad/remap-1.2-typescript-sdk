@@ -156,3 +156,6 @@ export function TaxRateToJSONTyped(value?: Omit<TaxRate, 'id'|'accountId'|'updat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const TaxRateEntityType: string | undefined = 'taxrate';
+

@@ -84,3 +84,6 @@ export function GetProductImages200ResponseToJSONTyped(value?: GetProductImages2
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const GetProductImages200ResponseEntityType: string | undefined = undefined;
+

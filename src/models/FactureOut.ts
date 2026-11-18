@@ -48,13 +48,13 @@ import {
     MetaToJSON,
     MetaToJSONTyped,
 } from './Meta.js';
-import type { PaymentIn } from './PaymentIn.js';
+import type { FactureOutPayment } from './FactureOutPayment.js';
 import {
-    PaymentInFromJSON,
-    PaymentInFromJSONTyped,
-    PaymentInToJSON,
-    PaymentInToJSONTyped,
-} from './PaymentIn.js';
+    FactureOutPaymentFromJSON,
+    FactureOutPaymentFromJSONTyped,
+    FactureOutPaymentToJSON,
+    FactureOutPaymentToJSONTyped,
+} from './FactureOutPayment.js';
 import type { Organization } from './Organization.js';
 import {
     OrganizationFromJSON,
@@ -105,12 +105,13 @@ import {
     ContractToJSONTyped,
 } from './Contract.js';
 
+import * as FactureOutPolymorphicParent from './EntityWithMeta.js';
 /**
  * Счет-фактура выданный (factureout)
  * @export
  * @interface FactureOut
  */
-export interface FactureOut {
+export interface FactureOutOwn {
     /**
      * 
      * @type {Meta}
@@ -306,10 +307,10 @@ export interface FactureOut {
     demands?: Array<Demand> | null;
     /**
      * Связанные входящие платежи (метаданные)
-     * @type {Array<PaymentIn>}
+     * @type {Array<FactureOutPayment>}
      * @memberof FactureOut
      */
-    payments?: Array<PaymentIn> | null;
+    payments?: Array<FactureOutPayment> | null;
     /**
      * Связанные возвраты поставщикам (метаданные)
      * @type {Array<PurchaseReturn>}
@@ -335,6 +336,7 @@ export interface FactureOut {
      */
     paymentDate?: string;
 }
+export type FactureOut = FactureOutOwn & FactureOutPolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -353,6 +355,7 @@ export function FactureOutFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         return json;
     }
     return {
+        ...FactureOutPolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -384,7 +387,7 @@ export function FactureOutFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'paymentPurpose': json['paymentPurpose'] == null ? undefined : json['paymentPurpose'],
         'vatSum': json['vatSum'] == null ? undefined : json['vatSum'],
         'demands': json['demands'] == null ? undefined : ((json['demands'] as Array<any>).map(DemandFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(PaymentInFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(FactureOutPaymentFromJSON)),
         'returns': json['returns'] == null ? undefined : ((json['returns'] as Array<any>).map(PurchaseReturnFromJSON)),
         'consignee': json['consignee'] == null ? undefined : AgentFromJSON(json['consignee']),
         'paymentNumber': json['paymentNumber'] == null ? undefined : json['paymentNumber'],
@@ -401,6 +404,7 @@ export function FactureOutToJSONTyped(value?: Omit<FactureOut, 'id'|'accountId'|
         return value;
     }
     return {
+        ...FactureOutPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'agent': AgentToJSON(value['agent']),
         'applicable': value['applicable'],
@@ -423,11 +427,14 @@ export function FactureOutToJSONTyped(value?: Omit<FactureOut, 'id'|'accountId'|
         'advancePaymentVat': value['advancePaymentVat'],
         'paymentPurpose': value['paymentPurpose'],
         'demands': value['demands'] == null ? undefined : ((value['demands'] as Array<any>).map(DemandToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(PaymentInToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(FactureOutPaymentToJSON)),
         'returns': value['returns'] == null ? undefined : ((value['returns'] as Array<any>).map(PurchaseReturnToJSON)),
         'consignee': AgentToJSON(value['consignee']),
         'paymentNumber': value['paymentNumber'],
         'paymentDate': value['paymentDate'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FactureOutEntityType: string | undefined = 'factureout';
 

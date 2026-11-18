@@ -99,3 +99,6 @@ export function ReportMoneyByAccountListToJSONTyped(value?: ReportMoneyByAccount
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportMoneyByAccountListEntityType: string | undefined = undefined;
+

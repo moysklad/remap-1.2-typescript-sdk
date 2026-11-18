@@ -99,3 +99,6 @@ export function FactureOutListToJSONTyped(value?: FactureOutList | null, ignoreD
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FactureOutListEntityType: string | undefined = undefined;
+

@@ -319,3 +319,6 @@ export function PayrollToJSONTyped(value?: Omit<Payroll, 'id'|'accountId'|'creat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PayrollEntityType: string | undefined = 'payroll';
+

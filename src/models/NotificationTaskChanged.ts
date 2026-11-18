@@ -103,3 +103,6 @@ export function NotificationTaskChangedToJSONTyped(value?: NotificationTaskChang
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationTaskChangedEntityType: string | undefined = undefined;
+

@@ -117,3 +117,6 @@ export function ProductMarkerToJSONTyped(value?: Omit<ProductMarker, 'id'> | nul
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProductMarkerEntityType: string | undefined = undefined;
+

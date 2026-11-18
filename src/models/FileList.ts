@@ -77,3 +77,6 @@ export function FileListToJSONTyped(value?: FileList | null, ignoreDiscriminator
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FileListEntityType: string | undefined = undefined;
+

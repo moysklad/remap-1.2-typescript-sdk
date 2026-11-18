@@ -113,3 +113,6 @@ export function CashierToJSONTyped(value?: Omit<Cashier, 'id'|'accountId'> | nul
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CashierEntityType: string | undefined = 'cashier';
+

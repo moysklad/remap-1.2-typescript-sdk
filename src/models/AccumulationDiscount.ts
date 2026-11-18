@@ -20,6 +20,13 @@ import {
     MetaToJSON,
     MetaToJSONTyped,
 } from './Meta.js';
+import type { DiscountAssortmentItem } from './DiscountAssortmentItem.js';
+import {
+    DiscountAssortmentItemFromJSON,
+    DiscountAssortmentItemFromJSONTyped,
+    DiscountAssortmentItemToJSON,
+    DiscountAssortmentItemToJSONTyped,
+} from './DiscountAssortmentItem.js';
 import type { ProductFolder } from './ProductFolder.js';
 import {
     ProductFolderFromJSON,
@@ -66,6 +73,12 @@ export interface AccumulationDiscountOwn {
      * @memberof AccumulationDiscount
      */
     levels?: Array<AccumulationDiscountLevelsInner>;
+    /**
+     * Массив метаданных товаров, услуг и модификаций
+     * @type {Array<DiscountAssortmentItem>}
+     * @memberof AccumulationDiscount
+     */
+    assortment?: Array<DiscountAssortmentItem> | null;
 }
 export type AccumulationDiscount = AccumulationDiscountOwn & AccumulationDiscountPolymorphicParent.DiscountAbstract;
 
@@ -91,6 +104,7 @@ export function AccumulationDiscountFromJSONTyped(json: any, ignoreDiscriminator
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'productFolders': json['productFolders'] == null ? undefined : ((json['productFolders'] as Array<any>).map(ProductFolderFromJSON)),
         'levels': json['levels'] == null ? undefined : ((json['levels'] as Array<any>).map(AccumulationDiscountLevelsInnerFromJSON)),
+        'assortment': json['assortment'] == null ? undefined : ((json['assortment'] as Array<any>).map(DiscountAssortmentItemFromJSON)),
     };
 }
 
@@ -107,6 +121,10 @@ export function AccumulationDiscountToJSONTyped(value?: Omit<AccumulationDiscoun
         'meta': MetaToJSON(value['meta']),
         'productFolders': value['productFolders'] == null ? undefined : ((value['productFolders'] as Array<any>).map(ProductFolderToJSON)),
         'levels': value['levels'] == null ? undefined : ((value['levels'] as Array<any>).map(AccumulationDiscountLevelsInnerToJSON)),
+        'assortment': value['assortment'] == null ? undefined : ((value['assortment'] as Array<any>).map(DiscountAssortmentItemToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AccumulationDiscountEntityType: string | undefined = 'accumulationdiscount';
 

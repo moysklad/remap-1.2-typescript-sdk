@@ -99,3 +99,6 @@ export function PurchaseOrderListToJSONTyped(value?: PurchaseOrderList | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PurchaseOrderListEntityType: string | undefined = undefined;
+

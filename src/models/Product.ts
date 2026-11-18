@@ -382,6 +382,12 @@ export interface ProductOwn {
      */
     attributes?: Array<AttributeAbstract> | null;
     /**
+     * Неснижаемый остаток. Для очистки передайте null.
+     * @type {number}
+     * @memberof Product
+     */
+    minimumBalance?: number | null;
+    /**
      * Неснижаемый остаток. Не выводится по умолчанию.
      * Для получения передайте параметр `?fields=minimumStock`.
      * 
@@ -493,6 +499,7 @@ export function ProductFromJSONTyped(json: any, ignoreDiscriminator: boolean): P
         'paymentItemType': json['paymentItemType'] == null ? undefined : json['paymentItemType'],
         'taxSystem': json['taxSystem'] == null ? undefined : json['taxSystem'],
         'attributes': json['attributes'] == null ? undefined : ((json['attributes'] as Array<any>).map(AttributeAbstractFromJSON)),
+        'minimumBalance': json['minimumBalance'] == null ? undefined : json['minimumBalance'],
         'minimumStock': json['minimumStock'] == null ? undefined : MinimumStockAbstractFromJSON(json['minimumStock']),
         'minPrice': json['minPrice'] == null ? undefined : PriceFromJSON(json['minPrice']),
         'weighed': json['weighed'] == null ? undefined : json['weighed'],
@@ -547,6 +554,7 @@ export function ProductToJSONTyped(value?: Omit<Product, 'id'|'accountId'|'tobac
         'paymentItemType': value['paymentItemType'],
         'taxSystem': value['taxSystem'],
         'attributes': value['attributes'] == null ? undefined : ((value['attributes'] as Array<any>).map(AttributeAbstractToJSON)),
+        'minimumBalance': value['minimumBalance'],
         'minimumStock': MinimumStockAbstractToJSON(value['minimumStock']),
         'minPrice': PriceToJSON(value['minPrice']),
         'weighed': value['weighed'],
@@ -557,4 +565,7 @@ export function ProductToJSONTyped(value?: Omit<Product, 'id'|'accountId'|'tobac
         'ppeType': value['ppeType'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProductEntityType: string | undefined = 'product';
 

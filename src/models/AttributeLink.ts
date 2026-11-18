@@ -45,7 +45,7 @@ export interface AttributeLink extends AttributeAbstract {
      * @type {string}
      * @memberof AttributeLink
      */
-    value?: string;
+    value?: string | null;
 }
 
 
@@ -102,4 +102,7 @@ export function AttributeLinkToJSONTyped(value?: AttributeLink | null, ignoreDis
         'value': value['value'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeLinkEntityType: string | undefined = undefined;
 

@@ -112,3 +112,6 @@ export function MetaToJSONTyped(value?: Meta | null, ignoreDiscriminator: boolea
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MetaEntityType: string | undefined = undefined;
+

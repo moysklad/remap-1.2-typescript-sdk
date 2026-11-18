@@ -138,3 +138,6 @@ export function ModelFileToJSONTyped(value?: Omit<ModelFile, 'size'|'created'> |
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ModelFileEntityType: string | undefined = undefined;
+

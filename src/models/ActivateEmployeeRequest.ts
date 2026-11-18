@@ -92,3 +92,6 @@ export function ActivateEmployeeRequestToJSONTyped(value?: ActivateEmployeeReque
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ActivateEmployeeRequestEntityType: string | undefined = undefined;
+

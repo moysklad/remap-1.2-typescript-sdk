@@ -115,3 +115,6 @@ export function DiscountBaseToJSONTyped(value?: Omit<DiscountBase, 'id'|'account
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const DiscountBaseEntityType: string | undefined = undefined;
+

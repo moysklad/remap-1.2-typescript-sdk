@@ -77,3 +77,6 @@ export function GetTaskFiles200ResponseToJSONTyped(value?: GetTaskFiles200Respon
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const GetTaskFiles200ResponseEntityType: string | undefined = undefined;
+

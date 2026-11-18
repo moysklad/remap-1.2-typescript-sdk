@@ -84,3 +84,6 @@ export function VariantMetadataToJSONTyped(value?: VariantMetadata | null, ignor
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const VariantMetadataEntityType: string | undefined = undefined;
+

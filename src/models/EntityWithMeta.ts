@@ -22,6 +22,17 @@ import {
 } from './Meta.js';
 
 import * as EntityWithMetaPolymorphicParent from './BatchResponseEntity.js';
+import * as EntityWithMetaPolymorphicBonusTransaction from './BonusTransaction.js';
+import * as EntityWithMetaPolymorphicInvoiceOut from './InvoiceOut.js';
+import * as EntityWithMetaPolymorphicInvoiceIn from './InvoiceIn.js';
+import * as EntityWithMetaPolymorphicInvoiceInPosition from './InvoiceInPosition.js';
+import * as EntityWithMetaPolymorphicInvoiceOutPosition from './InvoiceOutPosition.js';
+import * as EntityWithMetaPolymorphicSalesReturnPosition from './SalesReturnPosition.js';
+import * as EntityWithMetaPolymorphicRetailSalesReturnPosition from './RetailSalesReturnPosition.js';
+import * as EntityWithMetaPolymorphicRetailSalesReturn from './RetailSalesReturn.js';
+import * as EntityWithMetaPolymorphicFactureIn from './FactureIn.js';
+import * as EntityWithMetaPolymorphicFactureOut from './FactureOut.js';
+import * as EntityWithMetaPolymorphicRetailShift from './RetailShift.js';
 import * as EntityWithMetaPolymorphicAccount from './Account.js';
 import * as EntityWithMetaPolymorphicBundle from './Bundle.js';
 import * as EntityWithMetaPolymorphicBundleComponent from './BundleComponent.js';
@@ -156,7 +167,34 @@ export function EntityWithMetaFromJSONTyped(json: any, ignoreDiscriminator: bool
     }
     if (!ignoreDiscriminator) {
         const discriminator = readEntityWithMetaPolymorphicDiscriminator(json);
+        if (discriminator === 'invoiceposition' && typeof (json as any)?.meta?.href === 'string'
+            && (json as any).meta.href.includes('/entity/invoicein/')) {
+            return EntityWithMetaPolymorphicInvoiceInPosition.InvoiceInPositionFromJSON(json);
+        }
+        if (discriminator === 'invoiceposition' && typeof (json as any)?.meta?.href === 'string'
+            && (json as any).meta.href.includes('/entity/invoiceout/')) {
+            return EntityWithMetaPolymorphicInvoiceOutPosition.InvoiceOutPositionFromJSON(json);
+        }
+        if (discriminator === 'salesreturnposition' && typeof (json as any)?.meta?.href === 'string'
+            && (json as any).meta.href.includes('/entity/salesreturn/')) {
+            return EntityWithMetaPolymorphicSalesReturnPosition.SalesReturnPositionFromJSON(json);
+        }
+        if (discriminator === 'salesreturnposition' && typeof (json as any)?.meta?.href === 'string'
+            && (json as any).meta.href.includes('/entity/retailsalesreturn/')) {
+            return EntityWithMetaPolymorphicRetailSalesReturnPosition.RetailSalesReturnPositionFromJSON(json);
+        }
         const converters: Record<string, (value: any) => any> = {
+            'bonustransaction': EntityWithMetaPolymorphicBonusTransaction.BonusTransactionFromJSON,
+            'invoiceout': EntityWithMetaPolymorphicInvoiceOut.InvoiceOutFromJSON,
+            'invoicein': EntityWithMetaPolymorphicInvoiceIn.InvoiceInFromJSON,
+
+
+
+
+            'retailsalesreturn': EntityWithMetaPolymorphicRetailSalesReturn.RetailSalesReturnFromJSON,
+            'facturein': EntityWithMetaPolymorphicFactureIn.FactureInFromJSON,
+            'factureout': EntityWithMetaPolymorphicFactureOut.FactureOutFromJSON,
+            'retailshift': EntityWithMetaPolymorphicRetailShift.RetailShiftFromJSON,
             'account': EntityWithMetaPolymorphicAccount.AccountFromJSON,
             'bundle': EntityWithMetaPolymorphicBundle.BundleFromJSON,
             'bundlecomponent': EntityWithMetaPolymorphicBundleComponent.BundleComponentFromJSON,
@@ -266,7 +304,34 @@ export function EntityWithMetaToJSONTyped(value?: EntityWithMeta | null, ignoreD
     }
     if (!ignoreDiscriminator) {
         const discriminator = readEntityWithMetaPolymorphicDiscriminator(value);
+        if (discriminator === 'invoiceposition' && typeof (value as any)?.meta?.href === 'string'
+            && (value as any).meta.href.includes('/entity/invoicein/')) {
+            return EntityWithMetaPolymorphicInvoiceInPosition.InvoiceInPositionToJSON(value);
+        }
+        if (discriminator === 'invoiceposition' && typeof (value as any)?.meta?.href === 'string'
+            && (value as any).meta.href.includes('/entity/invoiceout/')) {
+            return EntityWithMetaPolymorphicInvoiceOutPosition.InvoiceOutPositionToJSON(value);
+        }
+        if (discriminator === 'salesreturnposition' && typeof (value as any)?.meta?.href === 'string'
+            && (value as any).meta.href.includes('/entity/salesreturn/')) {
+            return EntityWithMetaPolymorphicSalesReturnPosition.SalesReturnPositionToJSON(value);
+        }
+        if (discriminator === 'salesreturnposition' && typeof (value as any)?.meta?.href === 'string'
+            && (value as any).meta.href.includes('/entity/retailsalesreturn/')) {
+            return EntityWithMetaPolymorphicRetailSalesReturnPosition.RetailSalesReturnPositionToJSON(value);
+        }
         const converters: Record<string, (item: any) => any> = {
+            'bonustransaction': EntityWithMetaPolymorphicBonusTransaction.BonusTransactionToJSON,
+            'invoiceout': EntityWithMetaPolymorphicInvoiceOut.InvoiceOutToJSON,
+            'invoicein': EntityWithMetaPolymorphicInvoiceIn.InvoiceInToJSON,
+
+
+
+
+            'retailsalesreturn': EntityWithMetaPolymorphicRetailSalesReturn.RetailSalesReturnToJSON,
+            'facturein': EntityWithMetaPolymorphicFactureIn.FactureInToJSON,
+            'factureout': EntityWithMetaPolymorphicFactureOut.FactureOutToJSON,
+            'retailshift': EntityWithMetaPolymorphicRetailShift.RetailShiftToJSON,
             'account': EntityWithMetaPolymorphicAccount.AccountToJSON,
             'bundle': EntityWithMetaPolymorphicBundle.BundleToJSON,
             'bundlecomponent': EntityWithMetaPolymorphicBundleComponent.BundleComponentToJSON,
@@ -365,4 +430,7 @@ export function EntityWithMetaToJSONTyped(value?: EntityWithMeta | null, ignoreD
         'meta': MetaToJSON(value['meta']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EntityWithMetaEntityType: string | undefined = undefined;
 

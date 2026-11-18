@@ -88,3 +88,6 @@ export function NotificationTaskDeletedToJSONTyped(value?: NotificationTaskDelet
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationTaskDeletedEntityType: string | undefined = undefined;
+

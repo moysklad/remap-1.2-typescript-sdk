@@ -437,3 +437,6 @@ export function PayrollPaymentCashOutToJSONTyped(value?: Omit<PayrollPaymentCash
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PayrollPaymentCashOutEntityType: string | undefined = undefined;
+

@@ -99,3 +99,6 @@ export function TaskNoteListToJSONTyped(value?: TaskNoteList | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const TaskNoteListEntityType: string | undefined = undefined;
+

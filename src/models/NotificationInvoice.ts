@@ -109,3 +109,6 @@ export function NotificationInvoiceToJSONTyped(value?: NotificationInvoice | nul
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationInvoiceEntityType: string | undefined = undefined;
+

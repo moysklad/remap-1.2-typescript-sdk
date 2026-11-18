@@ -69,3 +69,6 @@ export function DeleteProductImagesRequestInnerToJSONTyped(value?: DeleteProduct
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const DeleteProductImagesRequestInnerEntityType: string | undefined = undefined;
+

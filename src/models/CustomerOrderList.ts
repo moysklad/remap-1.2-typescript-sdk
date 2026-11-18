@@ -99,3 +99,6 @@ export function CustomerOrderListToJSONTyped(value?: CustomerOrderList | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CustomerOrderListEntityType: string | undefined = undefined;
+

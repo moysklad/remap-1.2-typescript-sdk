@@ -72,3 +72,6 @@ export function NewMentionInEventToJSONTyped(value?: Omit<NewMentionInEvent, 'op
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NewMentionInEventEntityType: string | undefined = undefined;
+

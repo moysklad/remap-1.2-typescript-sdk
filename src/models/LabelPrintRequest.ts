@@ -111,3 +111,6 @@ export function LabelPrintRequestToJSONTyped(value?: LabelPrintRequest | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const LabelPrintRequestEntityType: string | undefined = undefined;
+

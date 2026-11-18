@@ -74,3 +74,6 @@ export function ErrorsToJSONTyped(value?: Errors | null, ignoreDiscriminator: bo
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ErrorsEntityType: string | undefined = undefined;
+

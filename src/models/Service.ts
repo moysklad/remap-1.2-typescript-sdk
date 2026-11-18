@@ -362,3 +362,6 @@ export function ServiceToJSONTyped(value?: Omit<Service, 'id'|'accountId'|'pathN
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ServiceEntityType: string | undefined = 'service';
+

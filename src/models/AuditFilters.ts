@@ -92,3 +92,6 @@ export function AuditFiltersToJSONTyped(value?: AuditFilters | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AuditFiltersEntityType: string | undefined = undefined;
+

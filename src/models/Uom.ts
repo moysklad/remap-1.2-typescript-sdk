@@ -164,3 +164,6 @@ export function UomToJSONTyped(value?: Omit<Uom, 'id'|'accountId'|'updated'> | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const UomEntityType: string | undefined = 'uom';
+

@@ -115,3 +115,6 @@ export function CustomEntityMetadataToJSONTyped(value?: Omit<CustomEntityMetadat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CustomEntityMetadataEntityType: string | undefined = undefined;
+

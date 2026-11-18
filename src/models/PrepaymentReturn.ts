@@ -427,3 +427,6 @@ export function PrepaymentReturnToJSONTyped(value?: Omit<PrepaymentReturn, 'id'|
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PrepaymentReturnEntityType: string | undefined = 'prepaymentreturn';
+

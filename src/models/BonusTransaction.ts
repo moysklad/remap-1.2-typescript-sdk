@@ -63,12 +63,13 @@ import {
     BonusProgramToJSONTyped,
 } from './BonusProgram.js';
 
+import * as BonusTransactionPolymorphicParent from './EntityWithMeta.js';
 /**
  * Бонусная операция (bonustransaction)
  * @export
  * @interface BonusTransaction
  */
-export interface BonusTransaction {
+export interface BonusTransactionOwn {
     /**
      * 
      * @type {Meta}
@@ -112,7 +113,7 @@ export interface BonusTransaction {
      */
     organization?: Organization;
     /**
-     * 
+     * Метаданные связанного документа бонусной операции
      * @type {BonusTransactionParentDocument}
      * @memberof BonusTransaction
      */
@@ -214,6 +215,7 @@ export interface BonusTransaction {
      */
     updatedBy?: string;
 }
+export type BonusTransaction = BonusTransactionOwn & BonusTransactionPolymorphicParent.EntityWithMeta;
 
 
 /**
@@ -232,6 +234,7 @@ export function BonusTransactionFromJSONTyped(json: any, ignoreDiscriminator: bo
         return json;
     }
     return {
+        ...BonusTransactionPolymorphicParent.EntityWithMetaFromJSONTyped(json, true),
         'meta': json['meta'] == null ? undefined : MetaFromJSON(json['meta']),
         'id': json['id'] == null ? undefined : json['id'],
         'accountId': json['accountId'] == null ? undefined : json['accountId'],
@@ -268,6 +271,7 @@ export function BonusTransactionToJSONTyped(value?: Omit<BonusTransaction, 'id'|
         return value;
     }
     return {
+        ...BonusTransactionPolymorphicParent.EntityWithMetaToJSONTyped(value as any, true),
         'meta': MetaToJSON(value['meta']),
         'owner': EmployeeToJSON(value['owner']),
         'agent': AgentToJSON(value['agent']),
@@ -288,4 +292,7 @@ export function BonusTransactionToJSONTyped(value?: Omit<BonusTransaction, 'id'|
         'updatedBy': value['updatedBy'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const BonusTransactionEntityType: string | undefined = 'bonustransaction';
 

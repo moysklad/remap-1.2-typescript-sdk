@@ -64,3 +64,6 @@ export function OperationLinkedSumToJSONTyped(value?: OperationLinkedSum | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const OperationLinkedSumEntityType: string | undefined = undefined;
+

@@ -69,3 +69,6 @@ export function PriceListCellToJSONTyped(value?: PriceListCell | null, ignoreDis
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PriceListCellEntityType: string | undefined = undefined;
+

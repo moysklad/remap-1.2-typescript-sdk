@@ -99,3 +99,6 @@ export function ByOperationsInTransitListToJSONTyped(value?: ByOperationsInTrans
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ByOperationsInTransitListEntityType: string | undefined = undefined;
+

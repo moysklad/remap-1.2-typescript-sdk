@@ -99,3 +99,6 @@ export function ReportProfitByVariantListToJSONTyped(value?: ReportProfitByVaria
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportProfitByVariantListEntityType: string | undefined = undefined;
+

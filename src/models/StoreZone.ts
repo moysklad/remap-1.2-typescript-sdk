@@ -110,3 +110,6 @@ export function StoreZoneToJSONTyped(value?: Omit<StoreZone, 'id'|'accountId'|'u
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StoreZoneEntityType: string | undefined = 'storezone';
+

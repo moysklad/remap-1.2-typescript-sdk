@@ -133,3 +133,6 @@ export function StoreSlotToJSONTyped(value?: Omit<StoreSlot, 'id'|'accountId'|'u
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StoreSlotEntityType: string | undefined = 'slot';
+

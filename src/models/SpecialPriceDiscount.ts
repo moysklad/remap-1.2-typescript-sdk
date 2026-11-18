@@ -20,6 +20,13 @@ import {
     MetaToJSON,
     MetaToJSONTyped,
 } from './Meta.js';
+import type { DiscountAssortmentItem } from './DiscountAssortmentItem.js';
+import {
+    DiscountAssortmentItemFromJSON,
+    DiscountAssortmentItemFromJSONTyped,
+    DiscountAssortmentItemToJSON,
+    DiscountAssortmentItemToJSONTyped,
+} from './DiscountAssortmentItem.js';
 import type { SpecialPriceDiscountSpecialPrice } from './SpecialPriceDiscountSpecialPrice.js';
 import {
     SpecialPriceDiscountSpecialPriceFromJSON,
@@ -78,6 +85,12 @@ export interface SpecialPriceDiscountOwn {
      * @memberof SpecialPriceDiscount
      */
     specialPrice?: SpecialPriceDiscountSpecialPrice | null;
+    /**
+     * Массив метаданных товаров, услуг и модификаций
+     * @type {Array<DiscountAssortmentItem>}
+     * @memberof SpecialPriceDiscount
+     */
+    assortment?: Array<DiscountAssortmentItem> | null;
 }
 export type SpecialPriceDiscount = SpecialPriceDiscountOwn & SpecialPriceDiscountPolymorphicParent.DiscountAbstract;
 
@@ -105,6 +118,7 @@ export function SpecialPriceDiscountFromJSONTyped(json: any, ignoreDiscriminator
         'usePriceType': json['usePriceType'] == null ? undefined : json['usePriceType'],
         'discount': json['discount'] == null ? undefined : json['discount'],
         'specialPrice': json['specialPrice'] == null ? undefined : SpecialPriceDiscountSpecialPriceFromJSON(json['specialPrice']),
+        'assortment': json['assortment'] == null ? undefined : ((json['assortment'] as Array<any>).map(DiscountAssortmentItemFromJSON)),
     };
 }
 
@@ -123,6 +137,10 @@ export function SpecialPriceDiscountToJSONTyped(value?: Omit<SpecialPriceDiscoun
         'usePriceType': value['usePriceType'],
         'discount': value['discount'],
         'specialPrice': SpecialPriceDiscountSpecialPriceToJSON(value['specialPrice']),
+        'assortment': value['assortment'] == null ? undefined : ((value['assortment'] as Array<any>).map(DiscountAssortmentItemToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SpecialPriceDiscountEntityType: string | undefined = 'specialpricediscount';
 

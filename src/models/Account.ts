@@ -157,3 +157,6 @@ export function AccountToJSONTyped(value?: Omit<Account, 'id'|'accountId'|'updat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AccountEntityType: string | undefined = 'account';
+

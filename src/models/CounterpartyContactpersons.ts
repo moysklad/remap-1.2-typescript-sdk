@@ -84,3 +84,6 @@ export function CounterpartyContactpersonsToJSONTyped(value?: CounterpartyContac
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CounterpartyContactpersonsEntityType: string | undefined = undefined;
+

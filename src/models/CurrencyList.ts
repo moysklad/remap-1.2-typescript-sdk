@@ -99,3 +99,6 @@ export function CurrencyListToJSONTyped(value?: CurrencyList | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CurrencyListEntityType: string | undefined = undefined;
+

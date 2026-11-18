@@ -157,3 +157,6 @@ export function ReportProfitBySalesChannelToJSONTyped(value?: ReportProfitBySale
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportProfitBySalesChannelEntityType: string | undefined = undefined;
+

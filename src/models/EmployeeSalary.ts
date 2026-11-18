@@ -61,3 +61,6 @@ export function EmployeeSalaryToJSONTyped(value?: EmployeeSalary | null, ignoreD
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EmployeeSalaryEntityType: string | undefined = undefined;
+

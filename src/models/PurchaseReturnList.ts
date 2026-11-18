@@ -99,3 +99,6 @@ export function PurchaseReturnListToJSONTyped(value?: PurchaseReturnList | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PurchaseReturnListEntityType: string | undefined = undefined;
+

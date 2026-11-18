@@ -69,3 +69,6 @@ export function ByOperationsStockStoreToJSONTyped(value?: ByOperationsStockStore
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ByOperationsStockStoreEntityType: string | undefined = undefined;
+

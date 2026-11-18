@@ -99,3 +99,6 @@ export function RetailDrawerCashOutListToJSONTyped(value?: RetailDrawerCashOutLi
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailDrawerCashOutListEntityType: string | undefined = undefined;
+

@@ -109,3 +109,6 @@ export function NotificationRetailShiftToJSONTyped(value?: NotificationRetailShi
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationRetailShiftEntityType: string | undefined = undefined;
+

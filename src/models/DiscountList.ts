@@ -101,3 +101,6 @@ export function DiscountListToJSONTyped(value?: DiscountList | null, ignoreDiscr
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const DiscountListEntityType: string | undefined = undefined;
+

@@ -99,3 +99,6 @@ export function TaxRateListToJSONTyped(value?: TaxRateList | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const TaxRateListEntityType: string | undefined = undefined;
+

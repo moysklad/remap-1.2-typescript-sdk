@@ -105,3 +105,6 @@ export function RetireOrderByDemandNotificationCompletedToJSONTyped(value?: Reti
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetireOrderByDemandNotificationCompletedEntityType: string | undefined = undefined;
+

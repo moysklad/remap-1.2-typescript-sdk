@@ -90,13 +90,6 @@ import {
     ProjectToJSON,
     ProjectToJSONTyped,
 } from './Project.js';
-import type { RetailShiftPaymentsInner } from './RetailShiftPaymentsInner.js';
-import {
-    RetailShiftPaymentsInnerFromJSON,
-    RetailShiftPaymentsInnerFromJSONTyped,
-    RetailShiftPaymentsInnerToJSON,
-    RetailShiftPaymentsInnerToJSONTyped,
-} from './RetailShiftPaymentsInner.js';
 import type { Employee } from './Employee.js';
 import {
     EmployeeFromJSON,
@@ -111,6 +104,13 @@ import {
     StateToJSON,
     StateToJSONTyped,
 } from './State.js';
+import type { CommissionReportOutPayment } from './CommissionReportOutPayment.js';
+import {
+    CommissionReportOutPaymentFromJSON,
+    CommissionReportOutPaymentFromJSONTyped,
+    CommissionReportOutPaymentToJSON,
+    CommissionReportOutPaymentToJSONTyped,
+} from './CommissionReportOutPayment.js';
 import type { Contract } from './Contract.js';
 import {
     ContractFromJSON,
@@ -368,10 +368,10 @@ export interface FinanceOutOperationCommissionReportOutOwn {
     vatSum?: number;
     /**
      * Массив ссылок на связанные платежи
-     * @type {Array<RetailShiftPaymentsInner>}
+     * @type {Array<CommissionReportOutPayment>}
      * @memberof FinanceOutOperationCommissionReportOut
      */
-    payments?: Array<RetailShiftPaymentsInner> | null;
+    payments?: Array<CommissionReportOutPayment> | null;
 }
 export type FinanceOutOperationCommissionReportOut = FinanceOutOperationCommissionReportOutOwn & FinanceOutOperationCommissionReportOutPolymorphicParent.FinanceOutOperationAbstract;
 
@@ -433,7 +433,7 @@ export function FinanceOutOperationCommissionReportOutFromJSONTyped(json: any, i
         'vatEnabled': json['vatEnabled'] == null ? undefined : json['vatEnabled'],
         'vatIncluded': json['vatIncluded'] == null ? undefined : json['vatIncluded'],
         'vatSum': json['vatSum'] == null ? undefined : json['vatSum'],
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(RetailShiftPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(CommissionReportOutPaymentFromJSON)),
     };
 }
 
@@ -478,7 +478,10 @@ export function FinanceOutOperationCommissionReportOutToJSONTyped(value?: Omit<F
         'vatEnabled': value['vatEnabled'],
         'vatIncluded': value['vatIncluded'],
         'vatSum': value['vatSum'],
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(RetailShiftPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(CommissionReportOutPaymentToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FinanceOutOperationCommissionReportOutEntityType: string | undefined = undefined;
 

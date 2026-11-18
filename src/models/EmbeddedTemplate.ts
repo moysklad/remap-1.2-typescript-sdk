@@ -104,3 +104,6 @@ export function EmbeddedTemplateToJSONTyped(value?: Omit<EmbeddedTemplate, 'id'|
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const EmbeddedTemplateEntityType: string | undefined = 'embeddedtemplate';
+

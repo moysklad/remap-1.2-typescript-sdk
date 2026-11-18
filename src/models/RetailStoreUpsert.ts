@@ -750,3 +750,6 @@ export function RetailStoreUpsertToJSONTyped(value?: Omit<RetailStoreUpsert, 'ac
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreUpsertEntityType: string | undefined = 'retailstore';
+

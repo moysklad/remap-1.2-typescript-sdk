@@ -111,13 +111,13 @@ import {
     ProjectToJSON,
     ProjectToJSONTyped,
 } from './Project.js';
-import type { RetailShiftPaymentsInner } from './RetailShiftPaymentsInner.js';
+import type { DemandPayment } from './DemandPayment.js';
 import {
-    RetailShiftPaymentsInnerFromJSON,
-    RetailShiftPaymentsInnerFromJSONTyped,
-    RetailShiftPaymentsInnerToJSON,
-    RetailShiftPaymentsInnerToJSONTyped,
-} from './RetailShiftPaymentsInner.js';
+    DemandPaymentFromJSON,
+    DemandPaymentFromJSONTyped,
+    DemandPaymentToJSON,
+    DemandPaymentToJSONTyped,
+} from './DemandPayment.js';
 import type { Employee } from './Employee.js';
 import {
     EmployeeFromJSON,
@@ -438,10 +438,10 @@ export interface FinanceInOperationDemandOwn {
     returns?: Array<SalesReturn> | null;
     /**
      * Связанные платежи
-     * @type {Array<RetailShiftPaymentsInner>}
+     * @type {Array<DemandPayment>}
      * @memberof FinanceInOperationDemand
      */
-    payments?: Array<RetailShiftPaymentsInner> | null;
+    payments?: Array<DemandPayment> | null;
     /**
      * Связанные производственные задания
      * @type {Array<ProductionTask>}
@@ -565,7 +565,7 @@ export function FinanceInOperationDemandFromJSONTyped(json: any, ignoreDiscrimin
         'customerOrder': json['customerOrder'] == null ? undefined : CustomerOrderFromJSON(json['customerOrder']),
         'factureOut': json['factureOut'] == null ? undefined : FactureOutFromJSON(json['factureOut']),
         'returns': json['returns'] == null ? undefined : ((json['returns'] as Array<any>).map(SalesReturnFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(RetailShiftPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(DemandPaymentFromJSON)),
         'productionTasks': json['productionTasks'] == null ? undefined : ((json['productionTasks'] as Array<any>).map(ProductionTaskFromJSON)),
         'invoicesOut': json['invoicesOut'] == null ? undefined : ((json['invoicesOut'] as Array<any>).map(InvoiceOutFromJSON)),
         'cargoName': json['cargoName'] == null ? undefined : json['cargoName'],
@@ -621,7 +621,7 @@ export function FinanceInOperationDemandToJSONTyped(value?: Omit<FinanceInOperat
         'customerOrder': CustomerOrderToJSON(value['customerOrder']),
         'factureOut': FactureOutToJSON(value['factureOut']),
         'returns': value['returns'] == null ? undefined : ((value['returns'] as Array<any>).map(SalesReturnToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(RetailShiftPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(DemandPaymentToJSON)),
         'productionTasks': value['productionTasks'] == null ? undefined : ((value['productionTasks'] as Array<any>).map(ProductionTaskToJSON)),
         'invoicesOut': value['invoicesOut'] == null ? undefined : ((value['invoicesOut'] as Array<any>).map(InvoiceOutToJSON)),
         'cargoName': value['cargoName'],
@@ -634,4 +634,7 @@ export function FinanceInOperationDemandToJSONTyped(value?: Omit<FinanceInOperat
         'transportFacilityNumber': value['transportFacilityNumber'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FinanceInOperationDemandEntityType: string | undefined = undefined;
 

@@ -99,3 +99,6 @@ export function ProcessingPlanProductListToJSONTyped(value?: ProcessingPlanProdu
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingPlanProductListEntityType: string | undefined = undefined;
+

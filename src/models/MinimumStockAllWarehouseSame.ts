@@ -96,3 +96,6 @@ export function MinimumStockAllWarehouseSameToJSONTyped(value?: Omit<MinimumStoc
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MinimumStockAllWarehouseSameEntityType: string | undefined = undefined;
+

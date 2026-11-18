@@ -118,3 +118,6 @@ export function PriceListPositionToJSONTyped(value?: Omit<PriceListPosition, 'ac
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PriceListPositionEntityType: string | undefined = 'pricelistrow';
+

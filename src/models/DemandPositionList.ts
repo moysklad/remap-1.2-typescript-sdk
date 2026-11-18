@@ -99,3 +99,6 @@ export function DemandPositionListToJSONTyped(value?: DemandPositionList | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const DemandPositionListEntityType: string | undefined = undefined;
+

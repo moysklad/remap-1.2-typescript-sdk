@@ -566,3 +566,6 @@ export function RetailDemandToJSONTyped(value?: Omit<RetailDemand, 'id'|'account
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailDemandEntityType: string | undefined = 'retaildemand';
+

@@ -120,3 +120,6 @@ export function ProcessingProductToJSONTyped(value?: Omit<ProcessingProduct, 'id
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingProductEntityType: string | undefined = 'processingpositionresult';
+

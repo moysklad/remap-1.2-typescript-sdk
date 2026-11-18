@@ -139,13 +139,13 @@ import {
     ContractToJSON,
     ContractToJSONTyped,
 } from './Contract.js';
-import type { SalesReturnPaymentsInner } from './SalesReturnPaymentsInner.js';
+import type { SalesReturnPayment } from './SalesReturnPayment.js';
 import {
-    SalesReturnPaymentsInnerFromJSON,
-    SalesReturnPaymentsInnerFromJSONTyped,
-    SalesReturnPaymentsInnerToJSON,
-    SalesReturnPaymentsInnerToJSONTyped,
-} from './SalesReturnPaymentsInner.js';
+    SalesReturnPaymentFromJSON,
+    SalesReturnPaymentFromJSONTyped,
+    SalesReturnPaymentToJSON,
+    SalesReturnPaymentToJSONTyped,
+} from './SalesReturnPayment.js';
 
 import * as FinanceOutOperationSalesReturnPolymorphicParent from './FinanceOutOperationAbstract.js';
 /**
@@ -384,10 +384,10 @@ export interface FinanceOutOperationSalesReturnOwn {
     losses?: Array<Loss> | null;
     /**
      * Массив ссылок на связанные платежи
-     * @type {Array<SalesReturnPaymentsInner>}
+     * @type {Array<SalesReturnPayment>}
      * @memberof FinanceOutOperationSalesReturn
      */
-    payments?: Array<SalesReturnPaymentsInner> | null;
+    payments?: Array<SalesReturnPayment> | null;
     /**
      * Счет-фактура выданный, с которым связан этот возврат
      * @type {FactureOut}
@@ -453,7 +453,7 @@ export function FinanceOutOperationSalesReturnFromJSONTyped(json: any, ignoreDis
         'salesChannel': json['salesChannel'] == null ? undefined : SalesChannelFromJSON(json['salesChannel']),
         'demand': json['demand'] == null ? undefined : DemandFromJSON(json['demand']),
         'losses': json['losses'] == null ? undefined : ((json['losses'] as Array<any>).map(LossFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(SalesReturnPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(SalesReturnPaymentFromJSON)),
         'factureOut': json['factureOut'] == null ? undefined : FactureOutFromJSON(json['factureOut']),
     };
 }
@@ -498,8 +498,11 @@ export function FinanceOutOperationSalesReturnToJSONTyped(value?: Omit<FinanceOu
         'salesChannel': SalesChannelToJSON(value['salesChannel']),
         'demand': DemandToJSON(value['demand']),
         'losses': value['losses'] == null ? undefined : ((value['losses'] as Array<any>).map(LossToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(SalesReturnPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(SalesReturnPaymentToJSON)),
         'factureOut': FactureOutToJSON(value['factureOut']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FinanceOutOperationSalesReturnEntityType: string | undefined = undefined;
 

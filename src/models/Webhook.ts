@@ -150,3 +150,6 @@ export function WebhookToJSONTyped(value?: Omit<Webhook, 'id'|'accountId'> | nul
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const WebhookEntityType: string | undefined = 'webhook';
+

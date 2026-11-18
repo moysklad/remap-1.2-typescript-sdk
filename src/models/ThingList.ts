@@ -99,3 +99,6 @@ export function ThingListToJSONTyped(value?: ThingList | null, ignoreDiscriminat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ThingListEntityType: string | undefined = undefined;
+

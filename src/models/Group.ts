@@ -99,3 +99,6 @@ export function GroupToJSONTyped(value?: Omit<Group, 'id'|'accountId'> | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const GroupEntityType: string | undefined = 'group';
+

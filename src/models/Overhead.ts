@@ -69,3 +69,6 @@ export function OverheadToJSONTyped(value?: Overhead | null, ignoreDiscriminator
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const OverheadEntityType: string | undefined = undefined;
+

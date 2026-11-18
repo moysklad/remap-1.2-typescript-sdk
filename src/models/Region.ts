@@ -121,3 +121,6 @@ export function RegionToJSONTyped(value?: Omit<Region, 'id'|'accountId'|'updated
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RegionEntityType: string | undefined = 'region';
+

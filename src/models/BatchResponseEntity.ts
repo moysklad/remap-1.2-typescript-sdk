@@ -21,6 +21,17 @@ import {
     MetaToJSONTyped,
 } from './Meta.js';
 
+import * as BatchResponseEntityPolymorphicBonusTransaction from './BonusTransaction.js';
+import * as BatchResponseEntityPolymorphicInvoiceOut from './InvoiceOut.js';
+import * as BatchResponseEntityPolymorphicInvoiceIn from './InvoiceIn.js';
+import * as BatchResponseEntityPolymorphicInvoiceInPosition from './InvoiceInPosition.js';
+import * as BatchResponseEntityPolymorphicInvoiceOutPosition from './InvoiceOutPosition.js';
+import * as BatchResponseEntityPolymorphicSalesReturnPosition from './SalesReturnPosition.js';
+import * as BatchResponseEntityPolymorphicRetailSalesReturnPosition from './RetailSalesReturnPosition.js';
+import * as BatchResponseEntityPolymorphicRetailSalesReturn from './RetailSalesReturn.js';
+import * as BatchResponseEntityPolymorphicFactureIn from './FactureIn.js';
+import * as BatchResponseEntityPolymorphicFactureOut from './FactureOut.js';
+import * as BatchResponseEntityPolymorphicRetailShift from './RetailShift.js';
 import * as BatchResponseEntityPolymorphicAccount from './Account.js';
 import * as BatchResponseEntityPolymorphicBundle from './Bundle.js';
 import * as BatchResponseEntityPolymorphicBundleComponent from './BundleComponent.js';
@@ -106,7 +117,7 @@ import * as BatchResponseEntityPolymorphicUom from './Uom.js';
 import * as BatchResponseEntityPolymorphicVariant from './Variant.js';
 import * as BatchResponseEntityPolymorphicWebhook from './Webhook.js';
 import * as BatchResponseEntityPolymorphicWebhookStock from './WebhookStock.js';
-import * as BatchResponseEntityPolymorphicBatchError from './ModelError.js';
+import * as BatchResponseEntityPolymorphicBatchError from './Errors.js';
 /**
  * Базовый полиморфный тип элемента ответа массовой операции.
  * Элемент может быть объектом ошибки или сущностью с `meta`.
@@ -157,7 +168,34 @@ export function BatchResponseEntityFromJSONTyped(json: any, ignoreDiscriminator:
     }
     if (!ignoreDiscriminator) {
         const discriminator = readBatchResponseEntityPolymorphicDiscriminator(json);
+        if (discriminator === 'invoiceposition' && typeof (json as any)?.meta?.href === 'string'
+            && (json as any).meta.href.includes('/entity/invoicein/')) {
+            return BatchResponseEntityPolymorphicInvoiceInPosition.InvoiceInPositionFromJSON(json);
+        }
+        if (discriminator === 'invoiceposition' && typeof (json as any)?.meta?.href === 'string'
+            && (json as any).meta.href.includes('/entity/invoiceout/')) {
+            return BatchResponseEntityPolymorphicInvoiceOutPosition.InvoiceOutPositionFromJSON(json);
+        }
+        if (discriminator === 'salesreturnposition' && typeof (json as any)?.meta?.href === 'string'
+            && (json as any).meta.href.includes('/entity/salesreturn/')) {
+            return BatchResponseEntityPolymorphicSalesReturnPosition.SalesReturnPositionFromJSON(json);
+        }
+        if (discriminator === 'salesreturnposition' && typeof (json as any)?.meta?.href === 'string'
+            && (json as any).meta.href.includes('/entity/retailsalesreturn/')) {
+            return BatchResponseEntityPolymorphicRetailSalesReturnPosition.RetailSalesReturnPositionFromJSON(json);
+        }
         const converters: Record<string, (value: any) => any> = {
+            'bonustransaction': BatchResponseEntityPolymorphicBonusTransaction.BonusTransactionFromJSON,
+            'invoiceout': BatchResponseEntityPolymorphicInvoiceOut.InvoiceOutFromJSON,
+            'invoicein': BatchResponseEntityPolymorphicInvoiceIn.InvoiceInFromJSON,
+
+
+
+
+            'retailsalesreturn': BatchResponseEntityPolymorphicRetailSalesReturn.RetailSalesReturnFromJSON,
+            'facturein': BatchResponseEntityPolymorphicFactureIn.FactureInFromJSON,
+            'factureout': BatchResponseEntityPolymorphicFactureOut.FactureOutFromJSON,
+            'retailshift': BatchResponseEntityPolymorphicRetailShift.RetailShiftFromJSON,
             'account': BatchResponseEntityPolymorphicAccount.AccountFromJSON,
             'bundle': BatchResponseEntityPolymorphicBundle.BundleFromJSON,
             'bundlecomponent': BatchResponseEntityPolymorphicBundleComponent.BundleComponentFromJSON,
@@ -251,7 +289,7 @@ export function BatchResponseEntityFromJSONTyped(json: any, ignoreDiscriminator:
             return converter(json);
         }
         if (isBatchResponseEntityPolymorphicBatchError(json)) {
-            return BatchResponseEntityPolymorphicBatchError.ModelErrorFromJSON(json) as BatchResponseEntity;
+            return BatchResponseEntityPolymorphicBatchError.ErrorsFromJSON(json) as BatchResponseEntity;
         }
     }
     return {
@@ -269,7 +307,34 @@ export function BatchResponseEntityToJSONTyped(value?: BatchResponseEntity | nul
     }
     if (!ignoreDiscriminator) {
         const discriminator = readBatchResponseEntityPolymorphicDiscriminator(value);
+        if (discriminator === 'invoiceposition' && typeof (value as any)?.meta?.href === 'string'
+            && (value as any).meta.href.includes('/entity/invoicein/')) {
+            return BatchResponseEntityPolymorphicInvoiceInPosition.InvoiceInPositionToJSON(value);
+        }
+        if (discriminator === 'invoiceposition' && typeof (value as any)?.meta?.href === 'string'
+            && (value as any).meta.href.includes('/entity/invoiceout/')) {
+            return BatchResponseEntityPolymorphicInvoiceOutPosition.InvoiceOutPositionToJSON(value);
+        }
+        if (discriminator === 'salesreturnposition' && typeof (value as any)?.meta?.href === 'string'
+            && (value as any).meta.href.includes('/entity/salesreturn/')) {
+            return BatchResponseEntityPolymorphicSalesReturnPosition.SalesReturnPositionToJSON(value);
+        }
+        if (discriminator === 'salesreturnposition' && typeof (value as any)?.meta?.href === 'string'
+            && (value as any).meta.href.includes('/entity/retailsalesreturn/')) {
+            return BatchResponseEntityPolymorphicRetailSalesReturnPosition.RetailSalesReturnPositionToJSON(value);
+        }
         const converters: Record<string, (item: any) => any> = {
+            'bonustransaction': BatchResponseEntityPolymorphicBonusTransaction.BonusTransactionToJSON,
+            'invoiceout': BatchResponseEntityPolymorphicInvoiceOut.InvoiceOutToJSON,
+            'invoicein': BatchResponseEntityPolymorphicInvoiceIn.InvoiceInToJSON,
+
+
+
+
+            'retailsalesreturn': BatchResponseEntityPolymorphicRetailSalesReturn.RetailSalesReturnToJSON,
+            'facturein': BatchResponseEntityPolymorphicFactureIn.FactureInToJSON,
+            'factureout': BatchResponseEntityPolymorphicFactureOut.FactureOutToJSON,
+            'retailshift': BatchResponseEntityPolymorphicRetailShift.RetailShiftToJSON,
             'account': BatchResponseEntityPolymorphicAccount.AccountToJSON,
             'bundle': BatchResponseEntityPolymorphicBundle.BundleToJSON,
             'bundlecomponent': BatchResponseEntityPolymorphicBundleComponent.BundleComponentToJSON,
@@ -363,11 +428,14 @@ export function BatchResponseEntityToJSONTyped(value?: BatchResponseEntity | nul
             return converter(value);
         }
         if (isBatchResponseEntityPolymorphicBatchError(value)) {
-            return BatchResponseEntityPolymorphicBatchError.ModelErrorToJSON(value);
+            return BatchResponseEntityPolymorphicBatchError.ErrorsToJSON(value);
         }
     }
     return {
         'meta': MetaToJSON(value['meta']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const BatchResponseEntityEntityType: string | undefined = undefined;
 

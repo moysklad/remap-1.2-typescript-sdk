@@ -92,3 +92,6 @@ export function SalePlatformToJSONTyped(value?: Omit<SalePlatform, 'id'> | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SalePlatformEntityType: string | undefined = 'saleplatform';
+

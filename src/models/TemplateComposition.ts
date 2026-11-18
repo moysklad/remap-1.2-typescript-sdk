@@ -79,3 +79,6 @@ export function TemplateCompositionToJSONTyped(value?: TemplateComposition | nul
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const TemplateCompositionEntityType: string | undefined = undefined;
+

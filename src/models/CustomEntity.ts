@@ -84,3 +84,6 @@ export function CustomEntityToJSONTyped(value?: Omit<CustomEntity, 'id'> | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CustomEntityEntityType: string | undefined = 'customentity';
+

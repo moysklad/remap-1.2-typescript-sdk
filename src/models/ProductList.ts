@@ -99,3 +99,6 @@ export function ProductListToJSONTyped(value?: ProductList | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProductListEntityType: string | undefined = undefined;
+

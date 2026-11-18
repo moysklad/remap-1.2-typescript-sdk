@@ -99,3 +99,6 @@ export function InvoiceInPositionListToJSONTyped(value?: InvoiceInPositionList |
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const InvoiceInPositionListEntityType: string | undefined = undefined;
+

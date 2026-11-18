@@ -96,3 +96,6 @@ export function MinimumStockAllWarehouseSumToJSONTyped(value?: Omit<MinimumStock
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MinimumStockAllWarehouseSumEntityType: string | undefined = undefined;
+

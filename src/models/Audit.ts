@@ -154,3 +154,6 @@ export function AuditToJSONTyped(value?: Omit<Audit, 'id'|'uid'|'source'|'moment
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AuditEntityType: string | undefined = undefined;
+

@@ -335,3 +335,6 @@ export function InventoryToJSONTyped(value?: Omit<Inventory, 'id'|'accountId'|'c
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const InventoryEntityType: string | undefined = 'inventory';
+

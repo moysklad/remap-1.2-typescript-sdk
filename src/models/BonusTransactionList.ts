@@ -99,3 +99,6 @@ export function BonusTransactionListToJSONTyped(value?: BonusTransactionList | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const BonusTransactionListEntityType: string | undefined = undefined;
+

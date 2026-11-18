@@ -119,3 +119,6 @@ export function StockCurrentBySlotToJSONTyped(value?: StockCurrentBySlot | null,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StockCurrentBySlotEntityType: string | undefined = undefined;
+

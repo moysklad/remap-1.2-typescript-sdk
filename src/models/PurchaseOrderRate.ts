@@ -77,3 +77,6 @@ export function PurchaseOrderRateToJSONTyped(value?: PurchaseOrderRate | null, i
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PurchaseOrderRateEntityType: string | undefined = undefined;
+

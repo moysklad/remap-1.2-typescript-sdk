@@ -45,7 +45,7 @@ export interface AttributeDateTime extends AttributeAbstract {
      * @type {string}
      * @memberof AttributeDateTime
      */
-    value?: string;
+    value?: string | null;
 }
 
 
@@ -102,4 +102,7 @@ export function AttributeDateTimeToJSONTyped(value?: AttributeDateTime | null, i
         'value': value['value'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeDateTimeEntityType: string | undefined = undefined;
 

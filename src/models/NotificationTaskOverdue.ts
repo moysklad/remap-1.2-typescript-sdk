@@ -73,3 +73,6 @@ export function NotificationTaskOverdueToJSONTyped(value?: NotificationTaskOverd
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationTaskOverdueEntityType: string | undefined = undefined;
+

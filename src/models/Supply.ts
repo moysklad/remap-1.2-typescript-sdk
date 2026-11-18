@@ -13,13 +13,13 @@
  */
 
 import { mapValues } from '../runtime.js';
-import type { SupplyPaymentsInner } from './SupplyPaymentsInner.js';
+import type { PurchaseReturn } from './PurchaseReturn.js';
 import {
-    SupplyPaymentsInnerFromJSON,
-    SupplyPaymentsInnerFromJSONTyped,
-    SupplyPaymentsInnerToJSON,
-    SupplyPaymentsInnerToJSONTyped,
-} from './SupplyPaymentsInner.js';
+    PurchaseReturnFromJSON,
+    PurchaseReturnFromJSONTyped,
+    PurchaseReturnToJSON,
+    PurchaseReturnToJSONTyped,
+} from './PurchaseReturn.js';
 import type { Account } from './Account.js';
 import {
     AccountFromJSON,
@@ -90,6 +90,13 @@ import {
     StoreToJSON,
     StoreToJSONTyped,
 } from './Store.js';
+import type { SupplyPayment } from './SupplyPayment.js';
+import {
+    SupplyPaymentFromJSON,
+    SupplyPaymentFromJSONTyped,
+    SupplyPaymentToJSON,
+    SupplyPaymentToJSONTyped,
+} from './SupplyPayment.js';
 import type { Project } from './Project.js';
 import {
     ProjectFromJSON,
@@ -104,13 +111,6 @@ import {
     EmployeeToJSON,
     EmployeeToJSONTyped,
 } from './Employee.js';
-import type { SupplyReturnsInner } from './SupplyReturnsInner.js';
-import {
-    SupplyReturnsInnerFromJSON,
-    SupplyReturnsInnerFromJSONTyped,
-    SupplyReturnsInnerToJSON,
-    SupplyReturnsInnerToJSONTyped,
-} from './SupplyReturnsInner.js';
 import type { InvoiceIn } from './InvoiceIn.js';
 import {
     InvoiceInFromJSON,
@@ -417,10 +417,10 @@ export interface SupplyOwn {
     invoicesIn?: Array<InvoiceIn> | null;
     /**
      * Массив ссылок на связанные платежи
-     * @type {Array<SupplyPaymentsInner>}
+     * @type {Array<SupplyPayment>}
      * @memberof Supply
      */
-    payments?: Array<SupplyPaymentsInner> | null;
+    payments?: Array<SupplyPayment> | null;
     /**
      * Связанное производственное задание
      * @type {ProductionTask}
@@ -428,12 +428,12 @@ export interface SupplyOwn {
      */
     productionTask?: ProductionTask | null;
     /**
-     * Массив ссылок на связанные возвраты
+     * Массив ссылок на связанные возвраты поставщику
      * 
-     * @type {Array<SupplyReturnsInner>}
+     * @type {Array<PurchaseReturn>}
      * @memberof Supply
      */
-    returns?: Array<SupplyReturnsInner> | null;
+    returns?: Array<PurchaseReturn> | null;
 }
 export type Supply = SupplyOwn & SupplyPolymorphicParent.EntityWithMeta;
 
@@ -496,9 +496,9 @@ export function SupplyFromJSONTyped(json: any, ignoreDiscriminator: boolean): Su
         'purchaseOrder': json['purchaseOrder'] == null ? undefined : PurchaseOrderFromJSON(json['purchaseOrder']),
         'factureIn': json['factureIn'] == null ? undefined : FactureInFromJSON(json['factureIn']),
         'invoicesIn': json['invoicesIn'] == null ? undefined : ((json['invoicesIn'] as Array<any>).map(InvoiceInFromJSON)),
-        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(SupplyPaymentsInnerFromJSON)),
+        'payments': json['payments'] == null ? undefined : ((json['payments'] as Array<any>).map(SupplyPaymentFromJSON)),
         'productionTask': json['productionTask'] == null ? undefined : ProductionTaskFromJSON(json['productionTask']),
-        'returns': json['returns'] == null ? undefined : ((json['returns'] as Array<any>).map(SupplyReturnsInnerFromJSON)),
+        'returns': json['returns'] == null ? undefined : ((json['returns'] as Array<any>).map(PurchaseReturnFromJSON)),
     };
 }
 
@@ -543,9 +543,12 @@ export function SupplyToJSONTyped(value?: Omit<Supply, 'id'|'accountId'|'created
         'purchaseOrder': PurchaseOrderToJSON(value['purchaseOrder']),
         'factureIn': FactureInToJSON(value['factureIn']),
         'invoicesIn': value['invoicesIn'] == null ? undefined : ((value['invoicesIn'] as Array<any>).map(InvoiceInToJSON)),
-        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(SupplyPaymentsInnerToJSON)),
+        'payments': value['payments'] == null ? undefined : ((value['payments'] as Array<any>).map(SupplyPaymentToJSON)),
         'productionTask': ProductionTaskToJSON(value['productionTask']),
-        'returns': value['returns'] == null ? undefined : ((value['returns'] as Array<any>).map(SupplyReturnsInnerToJSON)),
+        'returns': value['returns'] == null ? undefined : ((value['returns'] as Array<any>).map(PurchaseReturnToJSON)),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SupplyEntityType: string | undefined = 'supply';
 

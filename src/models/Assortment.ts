@@ -48,6 +48,13 @@ import {
     AttributeAbstractToJSON,
     AttributeAbstractToJSONTyped,
 } from './AttributeAbstract.js';
+import type { VariantPack } from './VariantPack.js';
+import {
+    VariantPackFromJSON,
+    VariantPackFromJSONTyped,
+    VariantPackToJSON,
+    VariantPackToJSONTyped,
+} from './VariantPack.js';
 import type { Product } from './Product.js';
 import {
     ProductFromJSON,
@@ -153,13 +160,6 @@ import {
     SalePriceToJSON,
     SalePriceToJSONTyped,
 } from './SalePrice.js';
-import type { Pack } from './Pack.js';
-import {
-    PackFromJSON,
-    PackFromJSONTyped,
-    PackToJSON,
-    PackToJSONTyped,
-} from './Pack.js';
 
 /**
  * Товар/услуга/модификация/комплект, данная модель уже не поддерживается
@@ -324,11 +324,11 @@ export interface Assortment {
      */
     volume?: number;
     /**
-     * 
+     * Закупочная цена
      * @type {Price}
      * @memberof Assortment
      */
-    buyPrice?: Price;
+    buyPrice?: Price | null;
     /**
      * Цены продажи
      * @type {Array<SalePrice>}
@@ -378,11 +378,11 @@ export interface Assortment {
      */
     barcodes?: Array<Barcode> | null;
     /**
-     * Упаковки Комплекта
-     * @type {Array<Pack>}
+     * Упаковки Модификации
+     * @type {Array<VariantPack>}
      * @memberof Assortment
      */
-    packs?: Array<Pack> | null;
+    packs?: Array<VariantPack> | null;
     /**
      * Тип маркируемой продукции. Известные значения описаны в TrackingType
      * @type {string}
@@ -413,6 +413,12 @@ export interface Assortment {
      * @memberof Assortment
      */
     attributes?: Array<AttributeAbstract> | null;
+    /**
+     * Неснижаемый остаток. Для очистки передайте null.
+     * @type {number}
+     * @memberof Assortment
+     */
+    minimumBalance?: number | null;
     /**
      * Неснижаемый остаток. Не выводится по умолчанию.
      * Для получения передайте параметр `?fields=minimumStock`.
@@ -482,7 +488,7 @@ export interface Assortment {
      */
     overhead?: BundleOverhead;
     /**
-     * Массив компонентов Комплекта
+     * 
      * @type {BundleComponentList}
      * @memberof Assortment
      */
@@ -583,12 +589,13 @@ export function AssortmentFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'images': json['images'] == null ? undefined : ImageListFromJSON(json['images']),
         'files': json['files'] == null ? undefined : FileListFromJSON(json['files']),
         'barcodes': json['barcodes'] == null ? undefined : ((json['barcodes'] as Array<any>).map(BarcodeFromJSON)),
-        'packs': json['packs'] == null ? undefined : ((json['packs'] as Array<any>).map(PackFromJSON)),
+        'packs': json['packs'] == null ? undefined : ((json['packs'] as Array<any>).map(VariantPackFromJSON)),
         'trackingType': json['trackingType'] == null ? undefined : json['trackingType'],
         'tnved': json['tnved'] == null ? undefined : json['tnved'],
         'paymentItemType': json['paymentItemType'] == null ? undefined : json['paymentItemType'],
         'taxSystem': json['taxSystem'] == null ? undefined : json['taxSystem'],
         'attributes': json['attributes'] == null ? undefined : ((json['attributes'] as Array<any>).map(AttributeAbstractFromJSON)),
+        'minimumBalance': json['minimumBalance'] == null ? undefined : json['minimumBalance'],
         'minimumStock': json['minimumStock'] == null ? undefined : MinimumStockAbstractFromJSON(json['minimumStock']),
         'minPrice': json['minPrice'] == null ? undefined : PriceFromJSON(json['minPrice']),
         'weighed': json['weighed'] == null ? undefined : json['weighed'],
@@ -600,7 +607,7 @@ export function AssortmentFromJSONTyped(json: any, ignoreDiscriminator: boolean)
         'product': json['product'] == null ? undefined : ProductFromJSON(json['product']),
         'characteristics': json['characteristics'] == null ? undefined : ((json['characteristics'] as Array<any>).map(VariantCharacteristicValueFromJSON)),
         'overhead': json['overhead'] == null ? undefined : BundleOverheadFromJSON(json['overhead']),
-        'components': json['components'] == null ? undefined : json['components'],
+        'components': json['components'] == null ? undefined : BundleComponentListFromJSON(json['components']),
         'assortment': json['assortment'] == null ? undefined : ProductMarkerFromJSON(json['assortment']),
         'expiryDate': json['expiryDate'] == null ? undefined : json['expiryDate'],
         'label': json['label'] == null ? undefined : json['label'],
@@ -645,12 +652,13 @@ export function AssortmentToJSONTyped(value?: Omit<Assortment, 'id'|'accountId'|
         'productFolder': ProductFolderToJSON(value['productFolder']),
         'files': FileListToJSON(value['files']),
         'barcodes': value['barcodes'] == null ? undefined : ((value['barcodes'] as Array<any>).map(BarcodeToJSON)),
-        'packs': value['packs'] == null ? undefined : ((value['packs'] as Array<any>).map(PackToJSON)),
+        'packs': value['packs'] == null ? undefined : ((value['packs'] as Array<any>).map(VariantPackToJSON)),
         'trackingType': value['trackingType'],
         'tnved': value['tnved'],
         'paymentItemType': value['paymentItemType'],
         'taxSystem': value['taxSystem'],
         'attributes': value['attributes'] == null ? undefined : ((value['attributes'] as Array<any>).map(AttributeAbstractToJSON)),
+        'minimumBalance': value['minimumBalance'],
         'minimumStock': MinimumStockAbstractToJSON(value['minimumStock']),
         'minPrice': PriceToJSON(value['minPrice']),
         'weighed': value['weighed'],
@@ -662,7 +670,7 @@ export function AssortmentToJSONTyped(value?: Omit<Assortment, 'id'|'accountId'|
         'product': ProductToJSON(value['product']),
         'characteristics': value['characteristics'] == null ? undefined : ((value['characteristics'] as Array<any>).map(VariantCharacteristicValueToJSON)),
         'overhead': BundleOverheadToJSON(value['overhead']),
-        'components': value['components'],
+        'components': BundleComponentListToJSON(value['components']),
         'assortment': ProductMarkerToJSON(value['assortment']),
         'expiryDate': value['expiryDate'],
         'label': value['label'],
@@ -672,4 +680,7 @@ export function AssortmentToJSONTyped(value?: Omit<Assortment, 'id'|'accountId'|
         'quantity': value['quantity'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AssortmentEntityType: string | undefined = undefined;
 

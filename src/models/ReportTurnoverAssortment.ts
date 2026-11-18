@@ -138,3 +138,6 @@ export function ReportTurnoverAssortmentToJSONTyped(value?: ReportTurnoverAssort
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportTurnoverAssortmentEntityType: string | undefined = undefined;
+

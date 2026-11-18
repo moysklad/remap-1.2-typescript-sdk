@@ -93,3 +93,6 @@ export function SalePriceToJSONTyped(value?: SalePrice | null, ignoreDiscriminat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SalePriceEntityType: string | undefined = undefined;
+

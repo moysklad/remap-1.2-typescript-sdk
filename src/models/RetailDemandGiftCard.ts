@@ -68,3 +68,6 @@ export function RetailDemandGiftCardToJSONTyped(value?: Omit<RetailDemandGiftCar
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailDemandGiftCardEntityType: string | undefined = undefined;
+

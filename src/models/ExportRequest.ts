@@ -108,3 +108,6 @@ export function ExportRequestToJSONTyped(value?: ExportRequest | null, ignoreDis
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ExportRequestEntityType: string | undefined = undefined;
+

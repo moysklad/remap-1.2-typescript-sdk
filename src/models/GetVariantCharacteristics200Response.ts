@@ -84,3 +84,6 @@ export function GetVariantCharacteristics200ResponseToJSONTyped(value?: GetVaria
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const GetVariantCharacteristics200ResponseEntityType: string | undefined = undefined;
+

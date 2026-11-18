@@ -84,3 +84,6 @@ export function AttributeMetaInfoListToJSONTyped(value?: AttributeMetaInfoList |
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeMetaInfoListEntityType: string | undefined = undefined;
+

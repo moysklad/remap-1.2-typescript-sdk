@@ -79,3 +79,6 @@ export function NotificationScriptToJSONTyped(value?: Omit<NotificationScript, '
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationScriptEntityType: string | undefined = undefined;
+

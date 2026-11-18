@@ -88,3 +88,6 @@ export function NotificationTaskAssignedToJSONTyped(value?: NotificationTaskAssi
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationTaskAssignedEntityType: string | undefined = undefined;
+

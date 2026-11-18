@@ -61,3 +61,6 @@ export function GtdToJSONTyped(value?: Gtd | null, ignoreDiscriminator: boolean 
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const GtdEntityType: string | undefined = undefined;
+

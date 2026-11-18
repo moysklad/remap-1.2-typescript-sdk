@@ -77,3 +77,6 @@ export function ReportPlotSeriesToJSONTyped(value?: ReportPlotSeries | null, ign
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ReportPlotSeriesEntityType: string | undefined = undefined;
+

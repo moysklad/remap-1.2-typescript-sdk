@@ -61,3 +61,6 @@ export function RetailStoreStatePaymentTerminalToJSONTyped(value?: RetailStoreSt
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RetailStoreStatePaymentTerminalEntityType: string | undefined = undefined;
+

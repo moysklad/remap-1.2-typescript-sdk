@@ -319,3 +319,6 @@ export function FinanceOutOperationPayrollToJSONTyped(value?: Omit<FinanceOutOpe
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FinanceOutOperationPayrollEntityType: string | undefined = undefined;
+

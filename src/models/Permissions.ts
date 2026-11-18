@@ -108,3 +108,6 @@ export function PermissionsToJSONTyped(value?: Permissions | null, ignoreDiscrim
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PermissionsEntityType: string | undefined = undefined;
+

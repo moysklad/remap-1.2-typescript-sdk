@@ -13,6 +13,14 @@
  */
 
 import { mapValues } from '../runtime.js';
+import type { Meta } from './Meta.js';
+import {
+    MetaFromJSON,
+    MetaFromJSONTyped,
+    MetaToJSON,
+    MetaToJSONTyped,
+} from './Meta.js';
+
 import * as FinanceOutOperationAbstractPolymorphicFinanceOutOperationSalesReturn from './FinanceOutOperationSalesReturn.js';
 import * as FinanceOutOperationAbstractPolymorphicFinanceOutOperationSupply from './FinanceOutOperationSupply.js';
 import * as FinanceOutOperationAbstractPolymorphicFinanceOutOperationInvoiceIn from './FinanceOutOperationInvoiceIn.js';
@@ -29,6 +37,12 @@ import * as FinanceOutOperationAbstractPolymorphicFinanceOutOperationPayroll fro
  * @interface FinanceOutOperationAbstract
  */
 export interface FinanceOutOperationAbstract {
+    /**
+     * 
+     * @type {Meta}
+     * @memberof FinanceOutOperationAbstract
+     */
+    meta: Meta;
     /**
      * Сумма, оплаченная по данному документу
      * @type {number}
@@ -56,6 +70,7 @@ function isFinanceOutOperationAbstractPolymorphicBatchError(value: any): boolean
  * Check if a given object implements the FinanceOutOperationAbstract interface.
  */
 export function instanceOfFinanceOutOperationAbstract(value: object): value is FinanceOutOperationAbstract {
+    if (!('meta' in value) || value['meta'] === undefined) return false;
     if (!('linkedSum' in value) || value['linkedSum'] === undefined) return false;
     return true;
 }
@@ -86,6 +101,7 @@ export function FinanceOutOperationAbstractFromJSONTyped(json: any, ignoreDiscri
         }
     }
     return {
+        'meta': MetaFromJSON(json['meta']),
         'linkedSum': json['linkedSum'],
     };
 }
@@ -116,7 +132,11 @@ export function FinanceOutOperationAbstractToJSONTyped(value?: FinanceOutOperati
         }
     }
     return {
+        'meta': MetaToJSON(value['meta']),
         'linkedSum': value['linkedSum'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const FinanceOutOperationAbstractEntityType: string | undefined = undefined;
 

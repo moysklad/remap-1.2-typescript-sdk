@@ -52,7 +52,7 @@ export interface AttributeCustomEntity extends AttributeAbstract {
      * @type {CustomEntityElement}
      * @memberof AttributeCustomEntity
      */
-    value?: CustomEntityElement;
+    value?: CustomEntityElement | null;
 }
 
 
@@ -109,4 +109,7 @@ export function AttributeCustomEntityToJSONTyped(value?: AttributeCustomEntity |
         'value': CustomEntityElementToJSON(value['value']),
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const AttributeCustomEntityEntityType: string | undefined = undefined;
 

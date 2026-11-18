@@ -84,3 +84,6 @@ export function TaskNotesToJSONTyped(value?: TaskNotes | null, ignoreDiscriminat
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const TaskNotesEntityType: string | undefined = undefined;
+

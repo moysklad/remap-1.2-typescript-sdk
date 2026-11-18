@@ -99,3 +99,6 @@ export function GetOrganizationAccounts200ResponseToJSONTyped(value?: GetOrganiz
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const GetOrganizationAccounts200ResponseEntityType: string | undefined = undefined;
+

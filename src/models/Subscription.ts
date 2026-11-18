@@ -81,3 +81,6 @@ export function SubscriptionToJSONTyped(value?: Omit<Subscription, 'role'|'tarif
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const SubscriptionEntityType: string | undefined = undefined;
+

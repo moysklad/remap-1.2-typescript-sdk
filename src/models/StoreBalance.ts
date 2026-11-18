@@ -110,3 +110,6 @@ export function StoreBalanceToJSONTyped(value?: Omit<StoreBalance, 'id'|'account
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StoreBalanceEntityType: string | undefined = 'minimumstock';
+

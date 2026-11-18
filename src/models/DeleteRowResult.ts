@@ -15,6 +15,7 @@
 import type { DeleteInfo } from './DeleteInfo.js';
 import {
     instanceOfDeleteInfo,
+    DeleteInfoEntityType,
     DeleteInfoFromJSON,
     DeleteInfoFromJSONTyped,
     DeleteInfoToJSON,
@@ -22,6 +23,7 @@ import {
 import type { Errors } from './Errors.js';
 import {
     instanceOfErrors,
+    ErrorsEntityType,
     ErrorsFromJSON,
     ErrorsFromJSONTyped,
     ErrorsToJSON,
@@ -34,6 +36,34 @@ import {
  */
 export type DeleteRowResult = DeleteInfo | Errors;
 
+function isDeleteRowResultBatchError(value: any): boolean {
+    return Array.isArray(value?.errors)
+        && value.errors.length > 0
+        && typeof value.errors[0]?.error === 'string';
+}
+
+function DeleteRowResultFromMetaType(json: any, ignoreDiscriminator: boolean): DeleteRowResult | undefined {
+    const metaType = json?.meta?.type;
+    if (typeof metaType !== 'string') {
+        return undefined;
+    }
+    if (DeleteInfoEntityType === metaType) {
+        return DeleteInfoFromJSONTyped(json, ignoreDiscriminator);
+    }
+    if (ErrorsEntityType === metaType) {
+        return ErrorsFromJSONTyped(json, ignoreDiscriminator);
+    }
+    return undefined;
+}
+
+export const DeleteRowResultEntityType: string | undefined = undefined;
+
+export function instanceOfDeleteRowResult(value: object): value is DeleteRowResult {
+    if (instanceOfDeleteInfo(value)) return true;
+    if (instanceOfErrors(value)) return true;
+    return false;
+}
+
 export function DeleteRowResultFromJSON(json: any): DeleteRowResult {
     return DeleteRowResultFromJSONTyped(json, false);
 }
@@ -44,6 +74,22 @@ export function DeleteRowResultFromJSONTyped(json: any, ignoreDiscriminator: boo
     }
     if (typeof json !== 'object') {
         return json;
+    }
+    if (!ignoreDiscriminator) {
+        if (isDeleteRowResultBatchError(json)) {
+            const errorConverters: Record<string, (value: any, ignoreDiscriminator: boolean) => any> = {
+                'DeleteInfo': DeleteInfoFromJSONTyped,
+                'Errors': ErrorsFromJSONTyped,
+            };
+            const errorConverter = errorConverters['Errors'];
+            if (errorConverter !== undefined) {
+                return errorConverter(json, true);
+            }
+        }
+        const typed = DeleteRowResultFromMetaType(json, true);
+        if (typed !== undefined) {
+            return typed;
+        }
     }
     if (instanceOfDeleteInfo(json)) {
         return DeleteInfoFromJSONTyped(json, true);
@@ -65,6 +111,27 @@ export function DeleteRowResultToJSONTyped(value?: DeleteRowResult | null, ignor
     }
     if (typeof value !== 'object') {
         return value;
+    }
+    if (!ignoreDiscriminator) {
+        if (isDeleteRowResultBatchError(value)) {
+            const errorConverters: Record<string, (item: any) => any> = {
+                'DeleteInfo': DeleteInfoToJSON,
+                'Errors': ErrorsToJSON,
+            };
+            const errorConverter = errorConverters['Errors'];
+            if (errorConverter !== undefined) {
+                return errorConverter(value);
+            }
+        }
+        const metaType = (value as any)?.meta?.type;
+        if (typeof metaType === 'string') {
+            if (DeleteInfoEntityType === metaType) {
+                return DeleteInfoToJSON(value as DeleteInfo);
+            }
+            if (ErrorsEntityType === metaType) {
+                return ErrorsToJSON(value as Errors);
+            }
+        }
     }
     if (instanceOfDeleteInfo(value)) {
         return DeleteInfoToJSON(value as DeleteInfo);

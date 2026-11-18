@@ -77,3 +77,6 @@ export function BundleOverheadToJSONTyped(value?: BundleOverhead | null, ignoreD
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const BundleOverheadEntityType: string | undefined = undefined;
+

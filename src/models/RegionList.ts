@@ -99,3 +99,6 @@ export function RegionListToJSONTyped(value?: RegionList | null, ignoreDiscrimin
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const RegionListEntityType: string | undefined = undefined;
+

@@ -84,3 +84,6 @@ export function OrganizationAccountsToJSONTyped(value?: OrganizationAccounts | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const OrganizationAccountsEntityType: string | undefined = undefined;
+

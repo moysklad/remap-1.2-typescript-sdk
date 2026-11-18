@@ -99,3 +99,6 @@ export function BundleListToJSONTyped(value?: BundleList | null, ignoreDiscrimin
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const BundleListEntityType: string | undefined = undefined;
+

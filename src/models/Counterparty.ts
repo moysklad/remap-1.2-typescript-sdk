@@ -528,3 +528,6 @@ export function CounterpartyToJSONTyped(value?: Omit<Counterparty, 'accountId'|'
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CounterpartyEntityType: string | undefined = 'counterparty';
+

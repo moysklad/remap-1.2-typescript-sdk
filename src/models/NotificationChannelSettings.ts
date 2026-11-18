@@ -77,3 +77,6 @@ export function NotificationChannelSettingsToJSONTyped(value?: NotificationChann
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const NotificationChannelSettingsEntityType: string | undefined = undefined;
+

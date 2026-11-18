@@ -93,3 +93,6 @@ export function PositionStockToJSONTyped(value?: PositionStock | null, ignoreDis
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PositionStockEntityType: string | undefined = undefined;
+

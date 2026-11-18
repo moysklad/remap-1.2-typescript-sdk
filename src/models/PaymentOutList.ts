@@ -99,3 +99,6 @@ export function PaymentOutListToJSONTyped(value?: PaymentOutList | null, ignoreD
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const PaymentOutListEntityType: string | undefined = undefined;
+

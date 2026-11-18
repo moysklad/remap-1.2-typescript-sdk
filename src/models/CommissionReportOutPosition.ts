@@ -158,3 +158,6 @@ export function CommissionReportOutPositionToJSONTyped(value?: Omit<CommissionRe
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CommissionReportOutPositionEntityType: string | undefined = 'commissionreportoutposition';
+

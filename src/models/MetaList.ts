@@ -30,7 +30,7 @@ export interface MetaList {
      * @type {string}
      * @memberof MetaList
      */
-    type: string;
+    type?: string;
     /**
      * Тип данных
      * @type {string}
@@ -75,7 +75,6 @@ export interface MetaList {
  */
 export function instanceOfMetaList(value: object): value is MetaList {
     if (!('href' in value) || value['href'] === undefined) return false;
-    if (!('type' in value) || value['type'] === undefined) return false;
     if (!('mediaType' in value) || value['mediaType'] === undefined) return false;
     return true;
 }
@@ -90,7 +89,7 @@ export function MetaListFromJSONTyped(json: any, ignoreDiscriminator: boolean): 
     }
     return {
         'href': json['href'],
-        'type': json['type'],
+        'type': json['type'] == null ? undefined : json['type'],
         'mediaType': json['mediaType'],
         'size': json['size'] == null ? undefined : json['size'],
         'limit': json['limit'] == null ? undefined : json['limit'],
@@ -119,4 +118,7 @@ export function MetaListToJSONTyped(value?: MetaList | null, ignoreDiscriminator
         'previousHref': value['previousHref'],
     };
 }
+
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const MetaListEntityType: string | undefined = undefined;
 

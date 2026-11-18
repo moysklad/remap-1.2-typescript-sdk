@@ -115,3 +115,6 @@ export function CounterpartyMetadataToJSONTyped(value?: CounterpartyMetadata | n
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const CounterpartyMetadataEntityType: string | undefined = undefined;
+

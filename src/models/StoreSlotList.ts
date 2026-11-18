@@ -99,3 +99,6 @@ export function StoreSlotListToJSONTyped(value?: StoreSlotList | null, ignoreDis
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const StoreSlotListEntityType: string | undefined = undefined;
+

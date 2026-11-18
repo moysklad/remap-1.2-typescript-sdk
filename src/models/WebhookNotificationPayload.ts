@@ -86,3 +86,6 @@ export function WebhookNotificationPayloadToJSONTyped(value?: WebhookNotificatio
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const WebhookNotificationPayloadEntityType: string | undefined = undefined;
+

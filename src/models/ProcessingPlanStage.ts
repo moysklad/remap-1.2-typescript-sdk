@@ -141,3 +141,6 @@ export function ProcessingPlanStageToJSONTyped(value?: Omit<ProcessingPlanStage,
     };
 }
 
+/** Entity discriminator used when selecting a oneOf/anyOf branch. */
+export const ProcessingPlanStageEntityType: string | undefined = 'processingplanstages';
+
